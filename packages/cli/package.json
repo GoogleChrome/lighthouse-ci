@@ -27,7 +27,6 @@
     "proxy-agent": "^8.0.2",
     "inquirer": "^8.2.7",
     "lighthouse": "13.6.0",
-    "lighthouse-logger": "1.2.0",
     "open": "^8.4.2",
     "yargs": "^15.4.1",
     "yargs-parser": "^13.1.2"

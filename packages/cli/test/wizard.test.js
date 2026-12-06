@@ -10,7 +10,7 @@
 const path = require('path');
 const os = require('os');
 const fs = require('fs');
-const log = require('lighthouse-logger');
+const log = require('../src/log.js');
 const ApiClient = require('../../utils/src/api-client.js');
 const {startServer, safeDeleteFile, runWizardCLI} = require('./test-utils.js');
 

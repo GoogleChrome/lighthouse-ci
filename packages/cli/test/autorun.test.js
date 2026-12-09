@@ -79,7 +79,7 @@ describe('Lighthouse CI autorun CLI', () => {
       const rcFile = path.join(cwd, 'lighthouserc.json');
       const ci = {
         collect: {method: 'psi', url: ['https://example.com'], numberOfRuns: 1},
-        assert: {assertions: {viewport: 'warn'}},
+        assert: {assertions: {'viewport-insight': 'warn'}},
       };
       fs.writeFileSync(rcFile, JSON.stringify({ci}));
 

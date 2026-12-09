@@ -83,6 +83,7 @@ module.exports = {
     'forced-reflow-insight': ['error', {}],
     'form-field-multiple-labels': ['error', {}],
     'frame-title': ['error', {}],
+    'frame-title-unique': ['error', {}],
     'geolocation-on-start': ['error', {}],
     'has-hsts': ['error', {}],
     'heading-order': ['error', {}],

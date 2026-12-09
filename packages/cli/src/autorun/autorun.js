@@ -114,7 +114,10 @@ function getOverrideArgsForCommand(command, args = process.argv) {
 function getHealthcheckOverrideArgs(collectOverrideArgs) {
   const healthcheckArgs = getOverrideArgsForCommand('healthcheck');
   const healthcheckOptions = yargsParser(healthcheckArgs);
-  const collectOptions = yargsParser(collectOverrideArgs, {envPrefix: 'LHCI'});
+  const collectOptions = yargsParser(collectOverrideArgs, {
+    envPrefix: 'LHCI',
+    configuration: {'duplicate-arguments-array': false},
+  });
   const collectOverrides = {...collectOptions, ...collectOptions.collect};
   const chromeArgs = ['method', 'chromePath', 'puppeteerScript']
     .filter(key => healthcheckOptions[key] === undefined && collectOverrides[key] !== undefined)

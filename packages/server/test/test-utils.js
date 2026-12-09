@@ -106,6 +106,8 @@ function createActualTestDataset() {
       {...baseBuild, id: '21', hash: '1256', commitMessage: 'build 22', runAt: runAt(22)},
       {...baseBuild, id: '22', hash: '1257', commitMessage: 'build 23', runAt: runAt(23)},
       {...baseBuild, id: '23', hash: '1258', commitMessage: 'build 24', runAt: runAt(24)},
+      {...baseBuild, id: '24', hash: '1259', commitMessage: 'build 25', runAt: runAt(25)},
+      {...baseBuild, id: '25', hash: '1260', commitMessage: 'build 26', runAt: runAt(26)},
     ],
     runs: [
       {...baseRun, id: '0', buildId: '0', url, lhr: lhr('lh-5-6-0-verge-a.json')},
@@ -132,6 +134,8 @@ function createActualTestDataset() {
       {...baseRun, id: '21', buildId: '21', url, lhr: lhr('lh-12-6-1-coursehero-b.json')},
       {...baseRun, id: '22', buildId: '22', url, lhr: lhr('lh-13-6-0-coursehero-a.json')},
       {...baseRun, id: '23', buildId: '23', url, lhr: lhr('lh-13-6-0-coursehero-b.json')},
+      {...baseRun, id: '24', buildId: '24', url, lhr: lhr('lh-13-8-0-coursehero-a.json')},
+      {...baseRun, id: '25', buildId: '25', url, lhr: lhr('lh-13-8-0-coursehero-b.json')},
     ],
   };
 }

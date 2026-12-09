@@ -32,6 +32,8 @@ import lhr1261A_ from '../../../../../test/fixtures/lh-12-6-1-coursehero-a.json'
 import lhr1261B_ from '../../../../../test/fixtures/lh-12-6-1-coursehero-b.json';
 import lhr1360A_ from '../../../../../test/fixtures/lh-13-6-0-coursehero-a.json';
 import lhr1360B_ from '../../../../../test/fixtures/lh-13-6-0-coursehero-b.json';
+import lhr1380A_ from '../../../../../test/fixtures/lh-13-8-0-coursehero-a.json';
+import lhr1380B_ from '../../../../../test/fixtures/lh-13-8-0-coursehero-b.json';
 import lhrSubitemsA_ from '../../../../../test/fixtures/lh-subitems-a.json';
 import lhrSubitemsB_ from '../../../../../test/fixtures/lh-subitems-b.json';
 import lhrPsi800A_ from '../../../../../test/fixtures/psi-8-0-0-dkdev-a.json';
@@ -66,6 +68,8 @@ const lhr1261A = /** @type {any} */ (lhr1261A_);
 const lhr1261B = /** @type {any} */ (lhr1261B_);
 const lhr1360A = /** @type {any} */ (lhr1360A_);
 const lhr1360B = /** @type {any} */ (lhr1360B_);
+const lhr1380A = /** @type {any} */ (lhr1380A_);
+const lhr1380B = /** @type {any} */ (lhr1380B_);
 const lhrSubitemsA = /** @type {any} */ (lhrSubitemsA_);
 const lhrSubitemsB = /** @type {any} */ (lhrSubitemsB_);
 const lhrPsi800A = /** @type {any} */ (lhrPsi800A_);
@@ -83,6 +87,7 @@ const auditPairs1140 = createAuditPairs(lhr1140A, lhr1140B);
 const auditPairs1200 = createAuditPairs(lhr1200A, lhr1200B);
 const auditPairs1261 = createAuditPairs(lhr1261A, lhr1261B);
 const auditPairs1360 = createAuditPairs(lhr1360A, lhr1360B);
+const auditPairs1380 = createAuditPairs(lhr1380A, lhr1380B);
 const auditPairsPsi800 = createAuditPairs(lhrPsi800A, lhrPsi800B);
 const auditPairsSubitems = createAuditPairs(lhrSubitemsA, lhrSubitemsB, {
   filter: pair =>
@@ -213,6 +218,15 @@ export const Version1360 = () => (
     setSelectedAuditId={action('setSelectedAuditId')}
     pairs={auditPairs1360}
     baseLhr={lhr1360B}
+  />
+);
+
+export const Version1380 = () => (
+  <AuditDetailPane
+    selectedAuditId={auditPairs1380[1].audit.id || ''}
+    setSelectedAuditId={action('setSelectedAuditId')}
+    pairs={auditPairs1380}
+    baseLhr={lhr1380B}
   />
 );
 

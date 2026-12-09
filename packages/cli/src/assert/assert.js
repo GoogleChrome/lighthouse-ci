@@ -15,7 +15,7 @@ const {
 } = require('@lhci/utils/src/saved-reports.js');
 const {getAllAssertionResults} = require('@lhci/utils/src/assertions.js');
 const {convertBudgetsToAssertions} = require('@lhci/utils/src/budgets-converter.js');
-const log = require('lighthouse-logger');
+const log = require('../ansi.js');
 
 /**
  * @param {import('yargs').Argv} yargs

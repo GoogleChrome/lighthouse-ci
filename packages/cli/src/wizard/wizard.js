@@ -10,7 +10,7 @@ const inquirer = require('inquirer');
 const {getGitHubRepoSlug} = require('@lhci/utils/src/build-context.js');
 const ApiClient = require('@lhci/utils/src/api-client.js');
 const _ = require('@lhci/utils/src/lodash.js');
-const log = require('lighthouse-logger');
+const log = require('../ansi.js');
 const {assertOptionalDependency} = require('../utils.js');
 const fetch = require('../fetch.js');
 

@@ -181,13 +181,15 @@ jobs:
             gh release create "$NEXT_TAG" --title "$NEXT_TAG" --notes-file /tmp/changelog.md
           fi
 
-      - name: Update Docker version references on main
+      - name: Update version references on main
         env:
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
           node -e '
             const fs = require("fs");
             const ver = process.env.NEXT_VERSION;
+            const [major, minor] = ver.split(".");
+            const minorRange = `${major}.${minor}.x`;
 
             const clientDockerfile = "docs/recipes/docker-client/Dockerfile";
             fs.writeFileSync(
@@ -206,16 +208,33 @@ jobs:
               k8sPath,
               fs.readFileSync(k8sPath, "utf8").replace(/patrickhulce\/lhci-server:\S+/, `patrickhulce/lhci-server:${ver}`)
             );
+
+            const docFiles = [
+              "README.md",
+              "docs/complex-setup.md",
+              "docs/getting-started.md",
+            ];
+            for (const file of docFiles) {
+              fs.writeFileSync(
+                file,
+                fs.readFileSync(file, "utf8").replace(/@lhci\/cli@\d+\.\d+\.x/g, `@lhci/cli@${minorRange}`)
+              );
+            }
+
+            const herokuPkgPath = "docs/recipes/heroku-server/package.json";
+            const herokuPkg = JSON.parse(fs.readFileSync(herokuPkgPath, "utf8"));
+            herokuPkg.dependencies["@lhci/server"] = minorRange;
+            fs.writeFileSync(herokuPkgPath, JSON.stringify(herokuPkg, null, 2) + "\n");
           '
 
-          git --no-pager diff ./docs
+          git --no-pager diff README.md ./docs
 
           if [[ "$DRY_RUN" == "true" ]]; then
-            echo "[Dry Run] Skipping commit and push of ./docs changes."
-            git checkout -- ./docs
-          elif [ -n "$(git status --porcelain ./docs)" ]; then
-            git add ./docs
-            git commit -m "chore: update docker images with latest version"
+            echo "[Dry Run] Skipping commit and push of version reference changes."
+            git checkout -- README.md ./docs
+          elif [ -n "$(git status --porcelain README.md ./docs)" ]; then
+            git add README.md ./docs
+            git commit -m "chore: update version references to ${NEXT_VERSION}"
             git push origin main
           fi
 

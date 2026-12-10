@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "server.js",
   "dependencies": {
-    "@lhci/server": "0.16.x",
+    "@lhci/server": "0.17.x",
     "pg": "^8.23.1",
     "pg-hstore": "^2.3.4"
   },

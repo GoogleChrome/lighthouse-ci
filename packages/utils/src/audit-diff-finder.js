@@ -379,6 +379,8 @@ function synthesizeItemKeyDiffs(diffs, baseItems, compareItems) {
   return itemKeyDiffs;
 }
 
+const filenameHash = /(\.|-)[0-9a-f]{6,8}\.(js|css|woff|html|png|jpeg|jpg|svg)/i;
+
 /** @param {string} s */
 function replaceNondeterministicStrings(s) {
   if (s.startsWith('http') && s.includes('?')) {
@@ -399,7 +401,7 @@ function replaceNondeterministicStrings(s) {
       // localhost Ports
       .replace(/:[0-9]{3,5}\//, ':PORT/')
       // Hash components embedded in filenames
-      .replace(/(\.|-)[0-9a-f]{6,8}\.(js|css|woff|html|png|jpeg|jpg|svg)/i, '$1HASH.$2')
+      .replace(filenameHash, '$1HASH.$2')
   );
 }
 
@@ -495,6 +497,18 @@ function getItemKey(item) {
   return JSON.stringify(deepPruneItemForKeySerialization(item));
 }
 
+/** @param {Array<DetailItemEntry>} entries */
+function differOnlyByFilenameHash(entries) {
+  const url = entries[0].item.url;
+  if (typeof url !== 'string' || !filenameHash.test(url.split(/[?#]/, 1)[0])) return false;
+
+  // Keep query strings intact: different parameters can identify unrelated resources.
+  const key = url.replace(filenameHash, '$1HASH.$2');
+  return entries.every(
+    ({item}) => getItemKey(item) === item.url && item.url.replace(filenameHash, '$1HASH.$2') === key
+  );
+}
+
 /**
  * @param {Array<Record<string, any>>} baseItems
  * @param {Array<Record<string, any>>} compareItems
@@ -519,7 +533,7 @@ function zipBaseAndCompareItems(baseItems, compareItems, options = {}) {
     const compareItems = entries.filter(entry => entry.kind === 'compare');
 
     if (baseItems.length > 1 || compareItems.length > 1) {
-      if (!pairCollisionBucketsByRawKey) {
+      if (!pairCollisionBucketsByRawKey && !differOnlyByFilenameHash(entries)) {
         // The key is not actually unique, just treat all as added/removed.
         for (const entry of entries) {
           zipped.push(entry.kind === 'base' ? {base: entry} : {compare: entry});
@@ -527,7 +541,7 @@ function zipBaseAndCompareItems(baseItems, compareItems, options = {}) {
         continue;
       }
 
-      // Multiple subitems collided after stripping query strings/hashes (e.g. `css2?family=Inter` and
+      // Multiple items collided after stripping query strings/hashes (e.g. `css2?family=Inter` and
       // `css2?family=IBM+Plex+Mono`, or `sdk.js?hash=...` and `sdk.js`). Try pairing exact raw keys
       // first before falling back to treating ambiguous collisions as added/removed.
       const subGroupedByRawKey = _.groupIntoMap(entries, entry => getItemKey(entry.item));

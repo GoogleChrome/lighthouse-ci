@@ -32,6 +32,8 @@ import lhr1360A_ from '../../../../test/fixtures/lh-13-6-0-coursehero-a.json';
 import lhr1360B_ from '../../../../test/fixtures/lh-13-6-0-coursehero-b.json';
 import lhr1380A_ from '../../../../test/fixtures/lh-13-8-0-coursehero-a.json';
 import lhr1380B_ from '../../../../test/fixtures/lh-13-8-0-coursehero-b.json';
+import lhr1390A_ from '../../../../test/fixtures/lh-13-9-0-coursehero-a.json';
+import lhr1390B_ from '../../../../test/fixtures/lh-13-9-0-coursehero-b.json';
 import lhrPsi800A_ from '../../../../test/fixtures/psi-8-0-0-dkdev-a.json';
 import lhrPsi800B_ from '../../../../test/fixtures/psi-8-0-0-dkdev-b.json';
 
@@ -66,6 +68,8 @@ const lhr1360A = /** @type {any} */ (lhr1360A_);
 const lhr1360B = /** @type {any} */ (lhr1360B_);
 const lhr1380A = /** @type {any} */ (lhr1380A_);
 const lhr1380B = /** @type {any} */ (lhr1380B_);
+const lhr1390A = /** @type {any} */ (lhr1390A_);
+const lhr1390B = /** @type {any} */ (lhr1390B_);
 const lhrPsi800A = /** @type {any} */ (lhrPsi800A_);
 const lhrPsi800B = /** @type {any} */ (lhrPsi800B_);
 
@@ -147,6 +151,12 @@ export const Version1360 = () => (
 export const Version1380 = () => (
   <Wrapper>
     <LhrComparison lhr={lhr1380A} baseLhr={lhr1380B} hookElements={{}} />
+  </Wrapper>
+);
+
+export const Version1390 = () => (
+  <Wrapper>
+    <LhrComparison lhr={lhr1390A} baseLhr={lhr1390B} hookElements={{}} />
   </Wrapper>
 );
 

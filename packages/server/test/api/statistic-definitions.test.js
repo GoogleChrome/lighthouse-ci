@@ -33,6 +33,8 @@ const baselhr1261_ = require('../fixtures/lh-12-6-1-coursehero-a.json');
 const baselhr1360_ = require('../fixtures/lh-13-6-0-coursehero-a.json');
 /** @type {any} */
 const baselhr1380_ = require('../fixtures/lh-13-8-0-coursehero-a.json');
+/** @type {any} */
+const baselhr1390_ = require('../fixtures/lh-13-9-0-coursehero-a.json');
 const {definitions} = require('../../src/api/statistic-definitions.js');
 
 describe('Statistic Definitions', () => {
@@ -62,6 +64,8 @@ describe('Statistic Definitions', () => {
   const baselhr1360 = baselhr1360_;
   /** @type {LH.Result} */
   const baselhr1380 = baselhr1380_;
+  /** @type {LH.Result} */
+  const baselhr1390 = baselhr1390_;
 
   describe('meta_lighthouse_version()', () => {
     const run = definitions.meta_lighthouse_version;
@@ -80,6 +84,7 @@ describe('Statistic Definitions', () => {
       expect(run([baselhr1261])).toEqual({value: 120601});
       expect(run([baselhr1360])).toEqual({value: 130600});
       expect(run([baselhr1380])).toEqual({value: 130800});
+      expect(run([baselhr1390])).toEqual({value: 130900});
       expect(run([{...baseLhr5, lighthouseVersion: '1.2.3-beta.0'}])).toEqual({value: 10203});
     });
 
@@ -110,6 +115,7 @@ describe('Statistic Definitions', () => {
       expect(run([high, baselhr1261, low]).value).toBeCloseTo(84118.687);
       expect(run([high, baselhr1360, low]).value).toBeCloseTo(10702.407);
       expect(run([high, baselhr1380, low]).value).toBeCloseTo(14543.353);
+      expect(run([high, baselhr1390, low]).value).toBeCloseTo(14220.448);
     });
   });
 
@@ -134,6 +140,7 @@ describe('Statistic Definitions', () => {
       expect(run([high, baselhr1261, low]).value).toBeCloseTo(0.028675, 4);
       expect(run([high, baselhr1360, low]).value).toBeCloseTo(0.018181, 4);
       expect(run([high, baselhr1380, low]).value).toBeCloseTo(0, 4);
+      expect(run([high, baselhr1390, low]).value).toBeCloseTo(0, 4);
     });
   });
 
@@ -158,6 +165,7 @@ describe('Statistic Definitions', () => {
       expect(run([high, baselhr1261, low]).value).toBeCloseTo(0.27);
       expect(run([high, baselhr1360, low]).value).toBeCloseTo(0.65);
       expect(run([high, baselhr1380, low]).value).toBeCloseTo(0.66);
+      expect(run([high, baselhr1390, low]).value).toBeCloseTo(0.64);
     });
   });
 
@@ -182,6 +190,7 @@ describe('Statistic Definitions', () => {
       expect(run([high, baselhr1261, low]).value).toBeCloseTo(0.01);
       expect(run([high, baselhr1360, low]).value).toBeCloseTo(0.01);
       expect(run([high, baselhr1380, low]).value).toBeCloseTo(0.01);
+      expect(run([high, baselhr1390, low]).value).toBeCloseTo(0.01);
     });
   });
 
@@ -206,6 +215,7 @@ describe('Statistic Definitions', () => {
       expect(run([high, baselhr1261, low]).value).toBeCloseTo(0.99);
       expect(run([high, baselhr1360, low]).value).toBeCloseTo(0.99);
       expect(run([high, baselhr1380, low]).value).toBeCloseTo(0.99);
+      expect(run([high, baselhr1390, low]).value).toBeCloseTo(0.99);
     });
   });
 
@@ -243,6 +253,7 @@ describe('Statistic Definitions', () => {
       expect(definitions['auditgroup_a11y-aria_pass']([baselhr1261])).toEqual({value: 12});
       expect(definitions['auditgroup_a11y-aria_pass']([baselhr1360])).toEqual({value: 11});
       expect(definitions['auditgroup_a11y-aria_pass']([baselhr1380])).toEqual({value: 10});
+      expect(definitions['auditgroup_a11y-aria_pass']([baselhr1390])).toEqual({value: 10});
       expect(definitions['auditgroup_a11y-color-contrast_fail']([baseLhr5])).toEqual({value: 0});
       expect(definitions['auditgroup_a11y-color-contrast_fail']([baseLhr6])).toEqual({value: 1});
       expect(definitions['auditgroup_a11y-color-contrast_fail']([baseLhr62])).toEqual({value: 1});
@@ -256,6 +267,7 @@ describe('Statistic Definitions', () => {
       expect(definitions['auditgroup_a11y-color-contrast_fail']([baselhr1261])).toEqual({value: 1});
       expect(definitions['auditgroup_a11y-color-contrast_fail']([baselhr1360])).toEqual({value: 1});
       expect(definitions['auditgroup_a11y-color-contrast_fail']([baselhr1380])).toEqual({value: 1});
+      expect(definitions['auditgroup_a11y-color-contrast_fail']([baselhr1390])).toEqual({value: 1});
       expect(definitions['auditgroup_a11y-aria_na']([baseLhr5])).toEqual({value: 0});
       expect(definitions['auditgroup_a11y-aria_na']([baseLhr6])).toEqual({value: 2});
       expect(definitions['auditgroup_a11y-aria_na']([baseLhr62])).toEqual({value: 2});
@@ -269,6 +281,7 @@ describe('Statistic Definitions', () => {
       expect(definitions['auditgroup_a11y-aria_na']([baselhr1261])).toEqual({value: 9});
       expect(definitions['auditgroup_a11y-aria_na']([baselhr1360])).toEqual({value: 9});
       expect(definitions['auditgroup_a11y-aria_na']([baselhr1380])).toEqual({value: 10});
+      expect(definitions['auditgroup_a11y-aria_na']([baselhr1390])).toEqual({value: 10});
     });
   });
 });

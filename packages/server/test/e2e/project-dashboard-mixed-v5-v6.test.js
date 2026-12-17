@@ -29,11 +29,11 @@ describe('Project dashboard', () => {
 
       expect(commits).toMatchInlineSnapshot(`
         [
+          "1262build 28call_splitmasterJan 29 5:00 AM",
+          "1261build 27call_splitmasterJan 28 5:00 AM",
           "1260build 26call_splitmasterJan 27 5:00 AM",
           "1259build 25call_splitmasterJan 26 5:00 AM",
           "1258build 24call_splitmasterJan 25 5:00 AM",
-          "1257build 23call_splitmasterJan 24 5:00 AM",
-          "1256build 22call_splitmasterJan 23 5:00 AM",
         ]
       `);
     });

@@ -2233,10 +2233,10 @@
   dependencies:
     detect-libc "^1.0.3"
 
-"@paulirish/trace_engine@0.0.71":
-  version "0.0.71"
-  resolved "https://registry.yarnpkg.com/@paulirish/trace_engine/-/trace_engine-0.0.71.tgz#2d9f8deda265fd9f5b05d632175cc23a658c62fd"
-  integrity sha512-ZFpecFPFcPAVe730zApSMz/4HbMn74gRy/lbyyc3yaf67Hq4eEuNHzZtUmgSW+htgV+d+oClZ+ca0HuFewchBQ==
+"@paulirish/trace_engine@0.0.72":
+  version "0.0.72"
+  resolved "https://registry.yarnpkg.com/@paulirish/trace_engine/-/trace_engine-0.0.72.tgz#1eac2a1875cbe00421e3c36a2a3fc94189bb4479"
+  integrity sha512-vXa1/bHXrQWz2/C6P79/ZQVp3X+dxLjzp1RmEjOWGi+WkiJUdjH9qgRzxs25Dct5wD2WQcmz8IqJ4M+GtEHDDQ==
   dependencies:
     third-party-web "*"
 
@@ -2302,10 +2302,10 @@
     tar-fs "^3.1.1"
     yargs "^17.7.2"
 
-"@puppeteer/browsers@3.3.2":
-  version "3.3.2"
-  resolved "https://registry.yarnpkg.com/@puppeteer/browsers/-/browsers-3.3.2.tgz#cf84735d662deca82c2921f3ee4339cf7c7e5802"
-  integrity sha512-1rWoNCQQycUgZX0Wtn3yQBO58zxFaQa6DXMXLHZC4lNPpS5SJ1FDEzdl5iNf6d4TXERXdAl9j7aw1h8it8VqFA==
+"@puppeteer/browsers@3.3.3":
+  version "3.3.3"
+  resolved "https://registry.yarnpkg.com/@puppeteer/browsers/-/browsers-3.3.3.tgz#cc51ec41733b2722991ac97926ab6262c81c10c2"
+  integrity sha512-Spnk3z9f0kdpv2MDtrYKLBgfiOHZS8VpoSPUMRtvNSByTR6cwZqNoQkHebwKTfFiKhzYrFJs4TvEnegFjGAf2g==
   dependencies:
     modern-tar "^0.8.7"
     yargs "^18.0.0"
@@ -5958,15 +5958,15 @@ devtools-protocol@0.0.1608973:
   resolved "https://registry.yarnpkg.com/devtools-protocol/-/devtools-protocol-0.0.1608973.tgz#56e0a2a999b06d416ee928ca06aeba95a5880515"
   integrity sha512-Tpm17fxYzt+J7VrGdc1k8YdRqS3YV7se/M6KeemEqvUbq/n7At1rWVuXMxQgpWkdwSdIEKYbU//Bve+Shm4YNQ==
 
-devtools-protocol@0.0.1734725:
-  version "0.0.1734725"
-  resolved "https://registry.yarnpkg.com/devtools-protocol/-/devtools-protocol-0.0.1734725.tgz#0b6cdfe7e5eae1772d1f9e68336ba5aeff811c21"
-  integrity sha512-MR4wa1X950I/Xah+jSm5WyquFKm/7vWX1tzTCxqDlu2Oxb7sGHkZ3kMk/xKpCbJt1iwSvKTxwV6PSnJNw73Xqg==
+devtools-protocol@0.0.1756183:
+  version "0.0.1756183"
+  resolved "https://registry.yarnpkg.com/devtools-protocol/-/devtools-protocol-0.0.1756183.tgz#4074ded20d85124cf3c90f154360d9399e1a5991"
+  integrity sha512-ZRO5szxXXxeeNmZUfcbfsOan1hXrnluXbFxyYUDUeXrEGn1uUEgMueLfqzOPgWHHiMj0/j67OufnzNY366ccpQ==
 
-devtools-protocol@0.0.1766765:
-  version "0.0.1766765"
-  resolved "https://registry.yarnpkg.com/devtools-protocol/-/devtools-protocol-0.0.1766765.tgz#b79c1b4a0dca52e9b552353922e081e936d7ce88"
-  integrity sha512-WSFivu4hU2A9JoLVD3xjGxP/uEqvj4LPx8bRworwGs+ciVcpHibtTAZ8kEigvxWvJ5Uc8uRIW7pKqUZGXNO8wQ==
+devtools-protocol@0.0.1774225:
+  version "0.0.1774225"
+  resolved "https://registry.yarnpkg.com/devtools-protocol/-/devtools-protocol-0.0.1774225.tgz#2a27b472cc14e2f53759a43a264169658efa4b26"
+  integrity sha512-X9D9Ybd8RllQV7V4xiCr8zFTIZ9whUGBMLY1W9BzuYyXutuega2dItwDu3ArxMz6h7yyiOVh3FIQVPEDJ32DSw==
 
 diff-sequences@^25.1.0:
   version "25.1.0"
@@ -9136,7 +9136,7 @@ jju@~1.4.0:
   resolved "https://registry.yarnpkg.com/jju/-/jju-1.4.0.tgz#a3abe2718af241a2b2904f84a625970f389ae32a"
   integrity sha512-8wb9Yw966OSxApiCt0K3yNJL8pnNeIv+OEq2YMidz4FKP6nonSRoOXc80iXY4JaN2FC11B9qsNmDsm+ZOfMROA==
 
-jpeg-js@^0.4.1:
+jpeg-js@^0.4.4:
   version "0.4.4"
   resolved "https://registry.yarnpkg.com/jpeg-js/-/jpeg-js-0.4.4.tgz#a9f1c6f1f9f0fa80cdb3484ed9635054d28936aa"
   integrity sha512-WZzeDOEtTOBK4Mdsar0IqEU5sMr3vSV2RqkAIzUEV2BHnUfKGyswWFPFwK5EeDo93K3FohSHbLAjj0s1Wzd+dg==
@@ -9375,28 +9375,28 @@ lighthouse-stack-packs@1.12.3:
   resolved "https://registry.yarnpkg.com/lighthouse-stack-packs/-/lighthouse-stack-packs-1.12.3.tgz#6019a89fc73e0da9bc365a3a48629a193fbebf00"
   integrity sha512-d8IsOpE83kbANgnM+Tp8+x6HcMpX9o2ITBiUERssgzAIFdZCQzs/f4k6D0DLQTE59enml9mbAOU52Wu35exWtg==
 
-lighthouse@13.8.0:
-  version "13.8.0"
-  resolved "https://registry.yarnpkg.com/lighthouse/-/lighthouse-13.8.0.tgz#fe3191502b89674a12fb724382d7b947e5ad3e8b"
-  integrity sha512-yd9dUvJBknPUZlFesuIy0HcZnEn8Vwt4GRVIUljnRUMq5fd5a/JvlLLP2wiLVvPJ1J9Od7EKuU57BaJ0g0bWcQ==
+lighthouse@13.9.0:
+  version "13.9.0"
+  resolved "https://registry.yarnpkg.com/lighthouse/-/lighthouse-13.9.0.tgz#3e3f92f903ca8755d5d51b08d46f679413c24d6c"
+  integrity sha512-bMa67zk4q9L+ScKTtCtsIS4WyCkXgmN301fmzcnxajqSAQGhTXs6qvv3fEu2gfcHGqJxk6+NJsPdDxAJrYfiEA==
   dependencies:
-    "@paulirish/trace_engine" "0.0.71"
+    "@paulirish/trace_engine" "0.0.72"
     axe-core "4.14.1"
     chrome-launcher "^1.2.3"
     configstore "8.0.0"
     csp_evaluator "1.1.8"
     debug "4.4.3"
-    devtools-protocol "0.0.1766765"
+    devtools-protocol "0.0.1774225"
     enquirer "2.4.1"
     http-link-header "1.1.4"
     intl-messageformat "^12.1.5"
     js-library-detector "6.7.0"
     lighthouse-stack-packs "1.12.3"
-    puppeteer-core "^26.1.0"
+    puppeteer-core "^26.2.0"
     robots-parser "3.0.1"
-    speedline-core "1.4.3"
+    speedline-core "1.5.0"
     third-party-web "^0.30.0"
-    tldts-icann "^7.6.6"
+    tldts-icann "^7.6.9"
     yargs "^18.2.0"
     yargs-parser "22.0.0"
 
@@ -11227,14 +11227,14 @@ puppeteer-core@^2.1.1:
     rimraf "^2.6.1"
     ws "^6.1.0"
 
-puppeteer-core@^26.1.0:
-  version "26.1.0"
-  resolved "https://registry.yarnpkg.com/puppeteer-core/-/puppeteer-core-26.1.0.tgz#deead4671cb1d773d377192d9312e411e53a7ecb"
-  integrity sha512-zDIIi8ja5hGSg4uujrrUELLe2neNDSwRIdmzRCjVMGyUJyf72cpMxYvVZUW8PG1mjQSaflcBM++4aZe4ZRIOrA==
+puppeteer-core@^26.2.0:
+  version "26.3.0"
+  resolved "https://registry.yarnpkg.com/puppeteer-core/-/puppeteer-core-26.3.0.tgz#bd07187dc1e1cfb7faf158247fc3c4e09ae5c880"
+  integrity sha512-FUwJEAhsIpKZQ6OMI6TkoxLUqbBaxIb7wHgiZ4hmL5efv6IQY56NiIf7m3YWRvdoVn0KeTWXEGJQEnEreSo/ig==
   dependencies:
-    "@puppeteer/browsers" "3.3.2"
+    "@puppeteer/browsers" "3.3.3"
     chromium-bidi "157.0.8090-0"
-    devtools-protocol "0.0.1734725"
+    devtools-protocol "0.0.1756183"
     typed-query-selector "^2.12.4"
     webdriver-bidi-protocol "1.0.2"
     ws "^8.23.1"
@@ -12157,14 +12157,13 @@ spdx-license-ids@^3.0.0:
   resolved "https://registry.yarnpkg.com/spdx-license-ids/-/spdx-license-ids-3.0.4.tgz#75ecd1a88de8c184ef015eafb51b5b48bfd11bb1"
   integrity sha512-7j8LYJLeY/Yb6ACbQ7F76qy5jHkp0U6jgBfJsk97bwWlVUnUWsAgpyaCvo17h0/RQGnQ036tVDomiwoI4pDkQA==
 
-speedline-core@1.4.3:
-  version "1.4.3"
-  resolved "https://registry.yarnpkg.com/speedline-core/-/speedline-core-1.4.3.tgz#4d6e7276e2063c2d36a375cb25a523ac73475319"
-  integrity sha512-DI7/OuAUD+GMpR6dmu8lliO2Wg5zfeh+/xsdyJZCzd8o5JgFUjCeLsBDuZjIQJdwXS3J0L/uZYrELKYqx+PXog==
+speedline-core@1.5.0:
+  version "1.5.0"
+  resolved "https://registry.yarnpkg.com/speedline-core/-/speedline-core-1.5.0.tgz#9dec50028682b6c94a2068ca171d547426688702"
+  integrity sha512-9aFKBzcyKkQ5eedwGMrTWCyrTzceSK9S42MwmJzZmupJVz5IuKyQEaoZ8mciRU93klKIlsjdVXSEJtEYcNpk7A==
   dependencies:
-    "@types/node" "*"
     image-ssim "^0.2.0"
-    jpeg-js "^0.4.1"
+    jpeg-js "^0.4.4"
 
 split2@^3.0.0:
   version "3.2.2"
@@ -12747,17 +12746,17 @@ tinyqueue@^3.0.0:
   resolved "https://registry.yarnpkg.com/tinyqueue/-/tinyqueue-3.0.0.tgz#101ea761ccc81f979e29200929e78f1556e3661e"
   integrity sha512-gRa9gwYU3ECmQYv3lslts5hxuIa90veaEcxDYuu3QGOIAEM2mOZkVHp48ANJuu1CURtRdHKUBY5Lm1tHV+sD4g==
 
-tldts-core@^7.6.6:
-  version "7.6.6"
-  resolved "https://registry.yarnpkg.com/tldts-core/-/tldts-core-7.6.6.tgz#90bcf0168fe33db45403c580a19ea779b61f5a71"
-  integrity sha512-WcgEuYSUY9eVtmGxUBFaKiTsjagUcZnyJJQMcP8db+s4jVItviIr6xScEoXHYrncORvePkWp+1r2jINTAJ/v4g==
+tldts-core@^7.6.9:
+  version "7.6.9"
+  resolved "https://registry.yarnpkg.com/tldts-core/-/tldts-core-7.6.9.tgz#67be68333aaf487045f2f8d7a2200fd8b7a7a86e"
+  integrity sha512-Zg/E+Ea4gdr/IyTKRb6oZIR5e5DmtHZxwaYZTd1reO0zF68TgmFBbBlVmmewzmT+qpFZ9U9jKKR/eLlThcBhjQ==
 
-tldts-icann@^7.6.6:
-  version "7.6.6"
-  resolved "https://registry.yarnpkg.com/tldts-icann/-/tldts-icann-7.6.6.tgz#27adb22b2940214b649fe3082e25c672a0402637"
-  integrity sha512-zzIQ9a30yY+W0//QK9gjYFRLM0GtCSUpaGvD8SqthEB/ZBSC2pDtU0Yv16VfCl+mi+k3c0WrdCdnrZEztjLdbw==
+tldts-icann@^7.6.9:
+  version "7.6.9"
+  resolved "https://registry.yarnpkg.com/tldts-icann/-/tldts-icann-7.6.9.tgz#9ff782eb8224fc14116ae5ac0a21f2bdadee85ea"
+  integrity sha512-any4QPvwbloiDsIHbnDmau0R7fUgBlgVAUFoLKLc1ogNYZmQgt1+B3HaxhS4S2nHUh2qzZU8fK2Zf39N5+l2uA==
   dependencies:
-    tldts-core "^7.6.6"
+    tldts-core "^7.6.9"
 
 tmpl@1.0.5:
   version "1.0.5"

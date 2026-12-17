@@ -922,6 +922,36 @@ describe('#zipBaseAndCompareItems', () => {
     ]);
   });
 
+  it('should match unchanged URLs before pairing the remaining hashed assets', () => {
+    const a = {url: 'https://example.com/chunk-aaaaaaaa.js'};
+    const b = {url: 'https://example.com/chunk-bbbbbbbb.js'};
+    const c = {url: 'https://example.com/chunk-cccccccc.js'};
+    const zipped = zipBaseAndCompareItems([a, b], [c, a]);
+    expect(zipped.map(({base, compare}) => [base?.index, compare?.index])).toEqual([
+      [0, 1],
+      [1, 0],
+    ]);
+  });
+
+  it('should leave multiple changed chunks unpaired after an exact match', () => {
+    const [a, b, c, d, e] = ['aaaaaa', 'bbbbbb', 'cccccc', 'dddddd', 'eeeeee'].map(hash => ({
+      url: `https://example.com/chunk-${hash}.js`,
+    }));
+    const zipped = zipBaseAndCompareItems([a, b, c], [d, a, e]);
+    expect(zipped).toHaveLength(5);
+    expect(zipped.filter(row => row.base && row.compare)).toEqual([
+      {base: {item: a, index: 0, kind: 'base'}, compare: {item: a, index: 1, kind: 'compare'}},
+    ]);
+  });
+
+  it('should not infer a match between different query parameters', () => {
+    const [a, b, c] = ['Inter', 'Roboto', 'Lato'].map(family => ({
+      url: `https://example.com/css2?family=${family}`,
+    }));
+    const zipped = zipBaseAndCompareItems([a, b], [c, a]);
+    expect(zipped.some(row => row.base?.item === b && row.compare?.item === c)).toBe(false);
+  });
+
   it('should not zip ambiguous values', () => {
     const base = [
       {node: {snippet: '<a>Text</a>'}, count: 1},

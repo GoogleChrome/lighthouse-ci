@@ -95,13 +95,15 @@ describe('PuppeteerManager', () => {
     }
   });
 
-  it('returns undefined from getChromiumPath when using puppeteer-core', () => {
+  it('returns undefined from getChromiumPath when using puppeteer-core', async () => {
     const requireSpy = jest
       .spyOn(PuppeteerManager, '_requirePuppeteer')
       .mockReturnValue(require('puppeteer-core'));
 
     try {
-      expect(PuppeteerManager.getChromiumPath({puppeteerScript: 'script.js'})).toBeUndefined();
+      await expect(
+        PuppeteerManager.getChromiumPath({puppeteerScript: 'script.js'})
+      ).resolves.toBeUndefined();
     } finally {
       requireSpy.mockRestore();
     }

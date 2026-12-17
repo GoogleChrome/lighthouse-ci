@@ -51,13 +51,13 @@ function getChromeInstallationsSafe() {
 
 /**
  * @param {Partial<LHCI.CollectCommand.Options>} options
- * @return {string|undefined}
+ * @return {Promise<string|undefined>}
  */
-function determineChromePath(options) {
+async function determineChromePath(options) {
   return (
     options.chromePath ||
     process.env.CHROME_PATH ||
-    PuppeteerManager.getChromiumPath(options) ||
+    (await PuppeteerManager.getChromiumPath(options)) ||
     getChromeInstallationsSafe()[0] ||
     undefined
   );

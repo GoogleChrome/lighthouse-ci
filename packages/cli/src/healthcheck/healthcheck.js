@@ -65,8 +65,8 @@ const checks = [
     label: 'Chrome installation found',
     failureLabel: 'Chrome installation not found',
     shouldTest: opts => (opts && opts.method) !== 'psi',
-    test: opts => {
-      const chromePath = opts.chromePath || determineChromePath(opts) || '';
+    test: async opts => {
+      const chromePath = (await determineChromePath(opts)) || '';
       log('checking chrome path', chromePath || 'NONE_FOUND');
       return canAccessPath(chromePath);
     },

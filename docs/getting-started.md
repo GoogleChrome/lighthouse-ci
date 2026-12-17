@@ -183,6 +183,36 @@ lhci:
 </details>
 
 <details>
+<summary>Azure DevOps</summary>
+<br />
+
+**azure-pipelines.yml**
+
+```yaml
+trigger:
+  - main
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - task: NodeTool@0
+    displayName: Use Node.js 22.x
+    inputs:
+      versionSpec: 22.x
+  - script: |
+      npm install
+      npm run build
+    displayName: npm install, build
+  - script: |
+      npm install -g @lhci/cli@0.17.x
+      lhci autorun
+    displayName: run Lighthouse CI
+```
+
+</details>
+
+<details>
 <summary>Jenkins (Ubuntu-based)</summary>
 <br />
 

@@ -6,7 +6,6 @@
 'use strict';
 
 const path = require('path');
-const yargsParser = require('yargs-parser');
 const {determineChromePath} = require('../utils.js');
 const FallbackServer = require('./fallback-server.js');
 const PsiRunner = require('@lhci/utils/src/psi-runner.js');
@@ -22,9 +21,6 @@ const {
  * @param {import('yargs').Argv} yargs
  */
 function buildCommand(yargs) {
-  /** @type {any} */
-  const naiveOptions = yargsParser(process.argv);
-
   return yargs.options({
     method: {
       type: 'string',
@@ -62,7 +58,6 @@ function buildCommand(yargs) {
     },
     chromePath: {
       description: 'The path to the Chrome or Chromium executable to use for collection.',
-      default: determineChromePath(naiveOptions),
     },
     puppeteerScript: {
       description:
@@ -245,6 +240,7 @@ function checkIgnoredChromeFlagsOption(options) {
 async function runCommand(options) {
   if (!options.additive) clearSavedReportsAndLHRs();
 
+  options = {...options, chromePath: await determineChromePath(options)};
   checkIgnoredChromeFlagsOption(options);
 
   const puppeteer = new PuppeteerManager(options);

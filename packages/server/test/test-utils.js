@@ -10,7 +10,6 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const puppeteer = require('puppeteer');
 const {configureToMatchImageSnapshot} = require('jest-image-snapshot');
 const {createServer} = require('../src/server.js');
 const preactRender = require('preact').render;
@@ -341,6 +340,7 @@ module.exports = {
   },
   /** @param {LHCI.E2EState} state */
   launchBrowser: async state => {
+    const puppeteer = require('puppeteer');
     state.browser = await puppeteer.launch({
       headless: state.debug ? false : true,
       slowMo: state.debug ? 250 : undefined,

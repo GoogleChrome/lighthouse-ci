@@ -60,7 +60,7 @@ describe('Lighthouse CI collect CLI with puppeteer', () => {
         '-n=1',
         '--url=http://localhost:52426/public',
         '--start-server-command=node ./auth-server.js',
-        `--chrome-path=${puppeteer.executablePath()}`,
+        `--chrome-path=${await puppeteer.executablePath()}`,
       ],
       {cwd: autorunDir}
     );
@@ -78,7 +78,7 @@ describe('Lighthouse CI collect CLI with puppeteer', () => {
     const files = fs.readdirSync(path.join(autorunDir, '.lighthouseci'));
     const report = files.find(file => /lhr.*\.json$/.test(file));
     const lhr = JSON.parse(fs.readFileSync(path.join(autorunDir, '.lighthouseci', report)));
-    expect(lhr.userAgent).toContain('Chrome/148.0.0.0'); // make sure the right chrome was used
+    expect(lhr.userAgent).toContain('Chrome/160.0.0.0'); // make sure the right chrome was used
   }, 180000);
 
   it('should not fail on providing defaults without Chrome installations', async () => {

@@ -8,14 +8,21 @@
 
 import * as path from 'path';
 import {setImmediate} from 'timers';
+import {ReadableStream} from 'stream/web';
+import * as v8 from 'v8';
 import {PNG} from 'pngjs';
 import initStoryshots_ from '@storybook/addon-storyshots';
 import {imageSnapshot} from '@storybook/addon-storyshots-puppeteer';
-import puppeteer from 'puppeteer';
 
 const MAX_SCREENSHOT_CHUNK_HEIGHT = 8000;
 
 global.setImmediate = setImmediate;
+// jsdom lacks Web Streams and structuredClone globals needed by puppeteer v26+.
+// @ts-expect-error - jsdom global type doesn't match Node's ReadableStream.
+global.ReadableStream = ReadableStream;
+if (!global.structuredClone) {
+  global.structuredClone = val => v8.deserialize(v8.serialize(val));
+}
 
 let initStoryshots = initStoryshots_;
 
@@ -42,6 +49,7 @@ initStoryshots({
   // storyKindRegex: /Graph/,
   test: imageSnapshot({
     getCustomBrowser: async () => {
+      const puppeteer = require('puppeteer');
       browser = await puppeteer.launch({
         headless: true,
         // Avoids "ws does not work in the browser. Browser clients must use the native WebSocket object".

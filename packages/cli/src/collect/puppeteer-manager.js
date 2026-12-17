@@ -65,7 +65,7 @@ class PuppeteerManager {
       headless: true,
       pipe: false,
       devtools: false,
-      // The default value for `chromePath` is determined by yargs using the `getChromiumPath` method.
+      // The default value for `chromePath` is determined by `determineChromePath`.
       executablePath: this._options.chromePath,
     };
     if (this._options.headful === true) {
@@ -83,9 +83,9 @@ class PuppeteerManager {
 
   /**
    * @param {{puppeteerScript?: string}} options
-   * @return {string|undefined}
+   * @return {Promise<string|undefined>}
    */
-  static getChromiumPath(options) {
+  static async getChromiumPath(options) {
     // If we're not using puppeteer, return undefined.
     if (!options.puppeteerScript) return undefined;
 
@@ -96,7 +96,7 @@ class PuppeteerManager {
       const pupppeteerNode = /** @type {import('puppeteer').PuppeteerNode | undefined} */ (
         puppeteerUnknown
       );
-      const chromiumPath = pupppeteerNode && pupppeteerNode.executablePath();
+      const chromiumPath = pupppeteerNode && (await pupppeteerNode.executablePath());
       return chromiumPath && fs.existsSync(chromiumPath) ? chromiumPath : undefined;
     } catch (_) {
       return undefined;

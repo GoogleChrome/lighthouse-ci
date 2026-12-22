@@ -28,8 +28,8 @@ A vendor that provides hosted services and version control integrations to facil
 
 There are many CI providers out there to choose from. Lighthouse CI works with any provider that offers a stable environment with Node 22 LTS or later and stable Chrome. Below are some common providers documentation on how to get started.
 
-- [GitHub Actions](https://help.github.com/en/actions/configuring-and-managing-workflows/configuring-a-workflow)
+- [GitHub Actions](https://docs.github.com/en/actions/get-started/quickstart)
 - [GitLab CI](https://docs.gitlab.com/ee/ci/quick_start/)
-- [Travis CI](https://docs.travis-ci.com/user/tutorial/)
+- [Travis CI](https://docs.travis-ci.com/user/onboarding/)
 - [Circle CI](https://circleci.com/docs/2.0/getting-started/)
 - [Google Cloudbuild](https://cloud.google.com/cloud-build/docs/quickstart-build)

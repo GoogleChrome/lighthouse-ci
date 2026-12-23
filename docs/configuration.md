@@ -1424,7 +1424,8 @@ module.exports = {
         sqlConnectionSsl: true,
         sqlConnectionUrl: process.env.DATABASE_URL,
         sqlDialectOptions: {
-          // this flag also needs to be set in order to make a secure connection if not setting custom certificates
+          // optional, `sqlConnectionSsl` already enables SSL and verifies the server's certificate
+          // use `{rejectUnauthorized: false}` to accept a self-signed certificate
           ssl: true,
         },
         sequelizeOptions: {

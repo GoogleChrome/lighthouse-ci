@@ -36,10 +36,15 @@ describe('cron/psi-collect', () => {
     /** @type {{runUntilSuccess: jest.MockInstance}} */
     let psi;
 
+    /** @param {string} url */
+    function createLhr(url) {
+      return JSON.stringify({finalUrl: url});
+    }
+
     beforeEach(() => {
       psi = {
         CACHEBUST_TIMEOUT: 0,
-        runUntilSuccess: jest.fn().mockResolvedValue('{"lhr": true}'),
+        runUntilSuccess: jest.fn().mockImplementation(async url => createLhr(url)),
       };
     });
 
@@ -75,18 +80,54 @@ describe('cron/psi-collect', () => {
 
     it('should collect PSI results for site', async () => {
       const site = {urls: ['http://example.com']};
+      const lhr = createLhr(site.urls[0]);
       await psiCollectForProject(storageMethod, psi, site);
       expect(storageMethod.createBuild.mock.calls).toMatchObject([
         [{projectId: 1, branch: 'main'}],
       ]);
       expect(storageMethod.createRun.mock.calls).toMatchObject([
-        [{projectId: 1, buildId: 2, url: 'http://example.com', lhr: '{"lhr": true}'}],
-        [{projectId: 1, buildId: 2, url: 'http://example.com', lhr: '{"lhr": true}'}],
-        [{projectId: 1, buildId: 2, url: 'http://example.com', lhr: '{"lhr": true}'}],
-        [{projectId: 1, buildId: 2, url: 'http://example.com', lhr: '{"lhr": true}'}],
-        [{projectId: 1, buildId: 2, url: 'http://example.com', lhr: '{"lhr": true}'}],
+        [{projectId: 1, buildId: 2, url: 'http://example.com', lhr}],
+        [{projectId: 1, buildId: 2, url: 'http://example.com', lhr}],
+        [{projectId: 1, buildId: 2, url: 'http://example.com', lhr}],
+        [{projectId: 1, buildId: 2, url: 'http://example.com', lhr}],
+        [{projectId: 1, buildId: 2, url: 'http://example.com', lhr}],
       ]);
       expect(storageMethod.sealBuild).toHaveBeenCalled();
+    });
+
+    it.each([
+      ['http://example.com', 'http://example.com/', 'http://example.com/'],
+      ['http://example.com/start', 'https://example.com/final', 'https://example.com/final'],
+      [
+        'http://example.com/app#/route',
+        'https://example.com/app/',
+        'https://example.com/app/#/route',
+      ],
+      ['https://example.com/app/', 'https://example.com/app/', 'https://example.com/app/'],
+      [
+        'https://example.com/search?q=one',
+        'https://example.com/search?q=one',
+        'https://example.com/search?q=one',
+      ],
+    ])('should store the report URL when collecting %s', async (url, finalUrl, expectedUrl) => {
+      const lhr = JSON.stringify({
+        requestedUrl: url,
+        finalUrl,
+        finalDisplayedUrl: finalUrl + '#runtime',
+      });
+      psi.runUntilSuccess.mockResolvedValue(lhr);
+
+      await psiCollectForProject(storageMethod, psi, {urls: [url], numberOfRuns: 1});
+
+      expect(psi.runUntilSuccess).toHaveBeenCalledWith(url, expect.any(Object));
+      expect(storageMethod.createRun).toHaveBeenCalledTimes(1);
+      expect(storageMethod.createRun).toHaveBeenCalledWith({
+        projectId: 1,
+        buildId: 2,
+        representative: false,
+        url: expectedUrl,
+        lhr,
+      });
     });
 
     it('should pass categories to PsiRunner', async () => {
@@ -142,12 +183,13 @@ describe('cron/psi-collect', () => {
 
     it('should respect number of runs', async () => {
       const site = {urls: ['http://example.com'], numberOfRuns: 4};
+      const lhr = createLhr(site.urls[0]);
       await psiCollectForProject(storageMethod, psi, site);
       expect(storageMethod.createRun.mock.calls).toMatchObject([
-        [{projectId: 1, buildId: 2, url: 'http://example.com', lhr: '{"lhr": true}'}],
-        [{projectId: 1, buildId: 2, url: 'http://example.com', lhr: '{"lhr": true}'}],
-        [{projectId: 1, buildId: 2, url: 'http://example.com', lhr: '{"lhr": true}'}],
-        [{projectId: 1, buildId: 2, url: 'http://example.com', lhr: '{"lhr": true}'}],
+        [{projectId: 1, buildId: 2, url: 'http://example.com', lhr}],
+        [{projectId: 1, buildId: 2, url: 'http://example.com', lhr}],
+        [{projectId: 1, buildId: 2, url: 'http://example.com', lhr}],
+        [{projectId: 1, buildId: 2, url: 'http://example.com', lhr}],
       ]);
     });
 
@@ -157,12 +199,12 @@ describe('cron/psi-collect', () => {
         let inFlight = 0;
         let maxInFlight = 0;
         psi.runUntilSuccess.mockReset();
-        psi.runUntilSuccess.mockImplementation(async () => {
+        psi.runUntilSuccess.mockImplementation(async url => {
           inFlight++;
           maxInFlight = Math.max(maxInFlight, inFlight);
           await new Promise(r => setTimeout(r, 5));
           inFlight--;
-          return '{"lhr": true}';
+          return createLhr(url);
         });
 
         const site = {
@@ -185,12 +227,13 @@ describe('cron/psi-collect', () => {
         urls: ['http://example.com/1', 'http://example.com/2'],
         numberOfRuns: 2,
       };
+      const lhrs = site.urls.map(createLhr);
       await psiCollectForProject(storageMethod, psi, site);
       expect(storageMethod.createRun.mock.calls).toMatchObject([
-        [{projectId: 1, buildId: 2, url: 'http://example.com/1', lhr: '{"lhr": true}'}],
-        [{projectId: 1, buildId: 2, url: 'http://example.com/2', lhr: '{"lhr": true}'}],
-        [{projectId: 1, buildId: 2, url: 'http://example.com/1', lhr: '{"lhr": true}'}],
-        [{projectId: 1, buildId: 2, url: 'http://example.com/2', lhr: '{"lhr": true}'}],
+        [{projectId: 1, buildId: 2, url: 'http://example.com/1', lhr: lhrs[0]}],
+        [{projectId: 1, buildId: 2, url: 'http://example.com/2', lhr: lhrs[1]}],
+        [{projectId: 1, buildId: 2, url: 'http://example.com/1', lhr: lhrs[0]}],
+        [{projectId: 1, buildId: 2, url: 'http://example.com/2', lhr: lhrs[1]}],
       ]);
     });
   });

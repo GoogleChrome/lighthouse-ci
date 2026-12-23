@@ -7,6 +7,7 @@
 
 const {CronJob} = require('cron');
 const _ = require('@lhci/utils/src/lodash.js');
+const {getFinalUrl} = require('@lhci/utils/src/saved-reports.js');
 const {getGravatarUrlFromEmail} = require('@lhci/utils/src/build-context');
 const PsiRunner = require('@lhci/utils/src/psi-runner.js');
 const {normalizeCronSchedule} = require('./utils');
@@ -60,7 +61,7 @@ async function psiCollectForProject(storageMethod, psi, site) {
           projectId: project.id,
           buildId: build.id,
           representative: false,
-          url,
+          url: getFinalUrl(JSON.parse(lhr)),
           lhr,
         });
 

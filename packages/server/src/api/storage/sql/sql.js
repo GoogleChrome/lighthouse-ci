@@ -75,6 +75,20 @@ function validatePartialUuidOrUndefined(id) {
 }
 
 /**
+ * Sequelize does not pass its top-level `ssl` option on to the postgres and mysql drivers, they only
+ * see `dialectOptions.ssl`. An empty object enables SSL with the driver's defaults, mysql2 rejects `true`.
+ *
+ * @param {LHCI.ServerCommand.StorageOptions} options
+ * @return {LHCI.ServerCommand.StorageOptions['sqlDialectOptions']}
+ */
+function getDialectOptions(options) {
+  const dialectOptions = options.sqlDialectOptions;
+  if (!options.sqlConnectionSsl) return dialectOptions;
+  if (dialectOptions && dialectOptions.ssl !== undefined) return dialectOptions;
+  return {...dialectOptions, ssl: {}};
+}
+
+/**
  * @param {LHCI.ServerCommand.StorageOptions} options
  */
 function createSequelize(options) {
@@ -123,7 +137,7 @@ function createSequelize(options) {
   return new Sequelize(options.sqlConnectionUrl, {
     ...sequelizeOptions,
     ssl: !!options.sqlConnectionSsl,
-    dialectOptions: options.sqlDialectOptions,
+    dialectOptions: getDialectOptions(options),
   });
 }
 

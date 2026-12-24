@@ -13,7 +13,7 @@ const express = require('express');
 async function createApp() {
   const app = express();
 
-  app.post('/repos/GoogleChrome/lighthouse-ci/statuses/hash', (req, res) => {
+  app.post('/repos/GoogleChrome/lighthouse-ci/statuses/:hash', (req, res) => {
     if (!req.headers.authorization || req.headers.authorization !== 'token githubToken') {
       res.status(401);
       res.json();

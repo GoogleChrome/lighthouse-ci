@@ -250,68 +250,72 @@ async function runGithubStatusCheck(options, targetUrlMap) {
     (a, b) => a[0].url.length - b[0].url.length
   );
 
-  if (groupedResults.length) {
-    for (const group of groupedResults) {
-      const rawUrl = group[0].url;
-      const urlLabel = getUrlLabelForGithub(rawUrl, options);
-      const failedResults = group.filter(result => result.level === 'error' && !result.passed);
-      const warnResults = group.filter(result => result.level === 'warn' && !result.passed);
-      const state = failedResults.length ? 'failure' : 'success';
-      const context = getGitHubContext(urlLabel, options);
-      const warningsLabel = warnResults.length ? ` with ${warnResults.length} warning(s)` : '';
-      const description = failedResults.length
-        ? `Failed ${failedResults.length} assertion(s)`
-        : `Passed${warningsLabel}`;
-      const targetUrl = targetUrlMap.get(rawUrl) || rawUrl;
+  /** @type {Set<string>} */
+  const contextsWithAssertionResults = new Set();
+  for (const group of groupedResults) {
+    const rawUrl = group[0].url;
+    const urlLabel = getUrlLabelForGithub(rawUrl, options);
+    const failedResults = group.filter(result => result.level === 'error' && !result.passed);
+    const warnResults = group.filter(result => result.level === 'warn' && !result.passed);
+    const state = failedResults.length ? 'failure' : 'success';
+    const context = getGitHubContext(urlLabel, options);
+    const warningsLabel = warnResults.length ? ` with ${warnResults.length} warning(s)` : '';
+    const description = failedResults.length
+      ? `Failed ${failedResults.length} assertion(s)`
+      : `Passed${warningsLabel}`;
+    const targetUrl = targetUrlMap.get(rawUrl) || rawUrl;
+    contextsWithAssertionResults.add(context);
 
-      await postStatusToGitHub({
-        slug,
-        hash,
-        state,
-        context,
-        description,
-        targetUrl,
-        githubToken,
-        githubAppToken,
-        githubApiHost,
-        githubAppUrl,
-      });
-    }
-  } else {
-    /** @type {Array<LH.Result>} */
-    const lhrs = loadSavedLHRs().map(lhr => JSON.parse(lhr));
-    /** @type {Array<Array<[LH.Result, LH.Result]>>} */
-    const lhrsByUrl = _.groupBy(lhrs, lhr => getFinalUrl(lhr)).map(lhrs =>
-      lhrs.map(lhr => [lhr, lhr])
-    );
-    const representativeLhrs = computeRepresentativeRuns(lhrsByUrl);
+    await postStatusToGitHub({
+      slug,
+      hash,
+      state,
+      context,
+      description,
+      targetUrl,
+      githubToken,
+      githubAppToken,
+      githubApiHost,
+      githubAppUrl,
+    });
+  }
 
-    if (!representativeLhrs.length) return print('No LHRs for status check, skipping.\n');
+  /** @type {Array<LH.Result>} */
+  const lhrs = loadSavedLHRs().map(lhr => JSON.parse(lhr));
+  /** @type {Array<Array<[LH.Result, LH.Result]>>} */
+  const lhrsByUrl = _.groupBy(lhrs, lhr => getFinalUrl(lhr)).map(lhrs =>
+    lhrs.map(lhr => [lhr, lhr])
+  );
+  const representativeLhrs = computeRepresentativeRuns(lhrsByUrl);
 
-    for (const lhr of representativeLhrs) {
-      const rawUrl = getFinalUrl(lhr);
-      const urlLabel = getUrlLabelForGithub(rawUrl, options);
-      const state = 'success';
-      const context = getGitHubContext(urlLabel, options);
-      const categoriesDescription = Object.values(lhr.categories)
-        .map(category => `${category.title}: ${Math.round(category.score * 100)}`)
-        .join(', ');
-      const description = `${categoriesDescription}`;
-      const targetUrl = targetUrlMap.get(rawUrl) || rawUrl;
+  if (!representativeLhrs.length) return print('No LHRs for status check, skipping.\n');
 
-      await postStatusToGitHub({
-        slug,
-        hash,
-        state,
-        context,
-        description,
-        targetUrl,
-        githubToken,
-        githubAppToken,
-        githubApiHost,
-        githubAppUrl,
-      });
-    }
+  // Unless `includePassedAssertions` is set, there are no assertion results for URLs that passed.
+  for (const lhr of representativeLhrs) {
+    const rawUrl = getFinalUrl(lhr);
+    const urlLabel = getUrlLabelForGithub(rawUrl, options);
+    const state = 'success';
+    const context = getGitHubContext(urlLabel, options);
+    if (contextsWithAssertionResults.has(context)) continue;
+
+    const categoriesDescription = Object.values(lhr.categories)
+      .map(category => `${category.title}: ${Math.round(category.score * 100)}`)
+      .join(', ');
+    const description = `${categoriesDescription}`;
+    const targetUrl = targetUrlMap.get(rawUrl) || rawUrl;
+
+    await postStatusToGitHub({
+      slug,
+      hash,
+      state,
+      context,
+      description,
+      targetUrl,
+      githubToken,
+      githubAppToken,
+      githubApiHost,
+      githubAppUrl,
+    });
   }
 }
 

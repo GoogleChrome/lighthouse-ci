@@ -11,6 +11,9 @@ const fs = require('fs');
 const path = require('path');
 const ApiClient = require('@lhci/utils/src/api-client.js');
 const fullPreset = require('@lhci/utils/src/presets/all.js');
+const {
+  createServer: createGithubServer,
+} = require('./fixtures/autorun-github/mock-github-server.js');
 const {runCLI, startServer, safeDeleteFile} = require('./test-utils.js');
 
 describe('Lighthouse CI upload CLI', () => {
@@ -206,6 +209,60 @@ describe('Lighthouse CI upload CLI', () => {
     } finally {
       if (fs.existsSync(lhr1Path)) fs.unlinkSync(lhr1Path);
       if (fs.existsSync(lhr2Path)) fs.unlinkSync(lhr2Path);
+      fs.writeFileSync(fakeLhrPath, originalLhrContent);
+    }
+  }, 15000);
+
+  it('should set a GitHub status for URLs without assertion results', async () => {
+    const originalLhrContent = fs.readFileSync(fakeLhrPath, 'utf8');
+    const assertionResultsPath = path.join(lighthouseciDir, 'assertion-results.json');
+    const urls = ['/', '/about', '/search?q=a', '/search?q=b'].map(p => `http://example.com${p}`);
+    const lhrPaths = urls.map((_, i) => fakeLhrPath.replace(/lhr-\d+/, `lhr-20${i}`));
+    const githubServer = await createGithubServer();
+
+    try {
+      urls.forEach((finalUrl, i) => {
+        const lhr = {...JSON.parse(originalLhrContent), finalUrl, requestedUrl: finalUrl};
+        fs.writeFileSync(lhrPaths[i], JSON.stringify(lhr));
+      });
+      fs.unlinkSync(fakeLhrPath);
+
+      // By default, `lhci assert` only saves the assertions that didn't pass.
+      const assertionResults = [
+        {url: urls[1], auditId: 'speed-index', level: 'warn', passed: false},
+        {url: urls[2], auditId: 'speed-index', level: 'error', passed: false},
+      ];
+      fs.writeFileSync(assertionResultsPath, JSON.stringify(assertionResults));
+
+      const {stdout, stderr, status} = await runCLI(
+        [
+          'upload',
+          `--serverBaseUrl=${serverBaseUrl}`,
+          `--token=${project.token}`,
+          `--githubToken=githubToken`,
+          `--githubApiHost=http://localhost:${githubServer.port}`,
+        ],
+        {
+          cwd: uploadDir,
+          env: {
+            LHCI_BUILD_CONTEXT__CURRENT_HASH: 'b0c42f47e6abef0801e90e7ef54e2b22c4c1443f',
+            LHCI_BUILD_CONTEXT__GITHUB_REPO_SLUG: 'GoogleChrome/lighthouse-ci',
+          },
+        }
+      );
+
+      // Both searches share a status, which has to stay a failure.
+      expect(stdout.match(/GitHub accepted .*/g)).toEqual([
+        'GitHub accepted "success" status for "lhci/url/about".',
+        'GitHub accepted "failure" status for "lhci/url/search".',
+        'GitHub accepted "success" status for "lhci/url/".',
+      ]);
+      expect(stderr).toMatchInlineSnapshot(`""`);
+      expect(status).toEqual(0);
+    } finally {
+      await githubServer.close();
+      fs.rmSync(assertionResultsPath, {force: true});
+      for (const lhrPath of lhrPaths) fs.rmSync(lhrPath, {force: true});
       fs.writeFileSync(fakeLhrPath, originalLhrContent);
     }
   }, 15000);

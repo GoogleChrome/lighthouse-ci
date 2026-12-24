@@ -785,6 +785,27 @@ describe('getAllAssertionResults', () => {
       ]);
     });
 
+    it('should apply a path budget to the report URL', async () => {
+      const budgets = [{path: '/checkout', timings: [{metric: 'speed-index', budget: 1000}]}];
+      lhrs[0].finalUrl = 'https://outer.test/?return=https://shop.test/checkout';
+      lhrs[1].finalUrl = 'https://shop.test/checkout';
+
+      const results = getAllAssertionResults(await convertBudgetsToAssertions(budgets), lhrs);
+      expect(results).toEqual([
+        {
+          url: 'https://shop.test/checkout',
+          actual: 5500,
+          auditId: 'speed-index',
+          expected: 1000,
+          level: 'error',
+          name: 'maxNumericValue',
+          operator: '<=',
+          values: [5500],
+          passed: false,
+        },
+      ]);
+    });
+
     it('should assert budgets natively', async () => {
       const budgets = [
         {

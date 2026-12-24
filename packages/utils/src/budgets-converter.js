@@ -17,7 +17,7 @@ function convertPathExpressionToRegExp(path) {
     .split('*')
     .map(part => part.replace(/([-[\]{}()*+?.,\\^|#\s])/g, '\\$1'))
     .join('.*');
-  return new RegExp(`https?://[^/]+${escapedPath}`);
+  return new RegExp(`^https?://[^/]+${escapedPath}`);
 }
 
 // TODO: make this not async, and propagate that change to callers as possible.

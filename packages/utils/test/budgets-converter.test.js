@@ -27,6 +27,29 @@ describe('convertPathExpressionToRegExp', () => {
     expect(convertPathExpressionToRegExp('/videos').test('https://yt.com/videos?id=')).toBe(true);
   });
 
+  it.each([
+    'https://outer.test/?return=https://shop.test/checkout',
+    'https://outer.test/redirect/https://shop.test/checkout',
+    'https://outer.test/#https://shop.test/checkout',
+    'https://outer.test/catalog?return=http://shop.test/checkout',
+  ])('does not match an embedded URL in %s', url => {
+    expect(convertPathExpressionToRegExp('/checkout').test(url)).toBe(false);
+  });
+
+  it('matches the report path with a query string or fragment', () => {
+    expect(
+      convertPathExpressionToRegExp('/checkout').test(
+        'https://shop.test/checkout?next=https://else.test/cart'
+      )
+    ).toBe(true);
+    expect(
+      convertPathExpressionToRegExp('/checkout').test(
+        'https://shop.test/checkout#https://else.test/cart'
+      )
+    ).toBe(true);
+    expect(pathMatch('/checkout?coupon=SAVE', '/checkout?coupon=SAVE')).toBe(true);
+  });
+
   it('is case-sensitive', () => {
     expect(convertPathExpressionToRegExp('/aaa').test('https://abc.com/aaa')).toBe(true);
     expect(convertPathExpressionToRegExp('/aaa').test('https://abc.com/AAA')).toBe(false);
@@ -130,7 +153,7 @@ describe('convertBudgetsToAssertions', () => {
           },
         },
         {
-          matchingUrlPattern: 'https?:\\/\\/[^/]+\\/second\\-path',
+          matchingUrlPattern: '^https?:\\/\\/[^/]+\\/second\\-path',
           assertions: {
             'resource-summary:script:size': ['error', {maxNumericValue: 1000 * 1024}],
           },

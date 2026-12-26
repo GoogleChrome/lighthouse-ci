@@ -6,6 +6,7 @@
 'use strict';
 
 const path = require('path');
+const yargsParser = require('yargs-parser');
 const {determineChromePath} = require('../utils.js');
 const FallbackServer = require('./fallback-server.js');
 const PsiRunner = require('@lhci/utils/src/psi-runner.js');
@@ -108,6 +109,24 @@ function getRunner(options) {
 }
 
 /**
+ * yargs adds a camelCase copy of every dashed key, which Lighthouse would send as another header.
+ *
+ * @param {LHCI.CollectCommand.LighthouseSettings} settings
+ * @return {LHCI.CollectCommand.LighthouseSettings}
+ */
+function removeCamelCaseHeaders(settings) {
+  const {extraHeaders} = settings;
+  if (!extraHeaders || typeof extraHeaders !== 'object') return settings;
+
+  const dashedNames = Object.keys(extraHeaders).filter(name => name.includes('-'));
+  const withCopies = yargsParser(dashedNames.map(name => `--${name}=`));
+  const realHeaders = Object.entries(extraHeaders).filter(
+    ([name]) => name.includes('-') || !(name in withCopies)
+  );
+  return {...settings, extraHeaders: Object.fromEntries(realHeaders)};
+}
+
+/**
  * @param {string} url
  * @param {LHCI.CollectCommand.Options} options
  * @param {{puppeteer: import('./puppeteer-manager.js')}} context
@@ -117,7 +136,7 @@ async function runOnUrl(url, options, context) {
   const runner = getRunner(options);
   process.stdout.write(`Running Lighthouse ${options.numberOfRuns} time(s) on ${url}\n`);
 
-  const baseSettings = options.settings || {};
+  const baseSettings = removeCamelCaseHeaders(options.settings || {});
   const settings = context.puppeteer.isActive()
     ? {...baseSettings, port: await context.puppeteer.getBrowserPort()}
     : baseSettings;

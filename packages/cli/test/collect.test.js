@@ -154,4 +154,37 @@ describe('collect', () => {
       }),
     90000
   );
+
+  it(
+    'should not add camelCase copies of extraHeaders',
+    () =>
+      withTmpDir(async tmpDir => {
+        const configFile = path.join(tmpDir, 'extra-headers.json');
+        const settings = {extraHeaders: {'X-Test-Header': 'mock', Cookie: 'a=b'}};
+        const collect = {url: 'http://localhost/', numberOfRuns: 1, settings};
+        fs.writeFileSync(configFile, JSON.stringify({ci: {collect}}));
+
+        const collectExtraHeaders = async (...args) => {
+          const {stderr, status} = await runCLI(['collect', `--config=${configFile}`, ...args], {
+            cwd: tmpDir,
+            useMockLhr: true,
+          });
+          expect(stderr).toEqual('');
+          expect(status).toEqual(0);
+
+          const ciFolder = path.join(tmpDir, '.lighthouseci');
+          const lhrFile = fs.readdirSync(ciFolder).find(file => /^lhr-.*json$/.test(file));
+          const lhr = JSON.parse(fs.readFileSync(path.join(ciFolder, lhrFile), 'utf8'));
+          return lhr.configSettings.extraHeaders;
+        };
+
+        expect(await collectExtraHeaders()).toEqual({'X-Test-Header': 'mock', Cookie: 'a=b'});
+        expect(await collectExtraHeaders('--settings.extraHeaders.X-Api-Key=cli')).toEqual({
+          'X-Test-Header': 'mock',
+          Cookie: 'a=b',
+          'X-Api-Key': 'cli',
+        });
+      }),
+    180e3
+  );
 });

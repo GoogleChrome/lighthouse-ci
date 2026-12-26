@@ -41,6 +41,55 @@ describe('Lighthouse CI autorun CLI', () => {
     LHCI_COLLECT__PSI_API_KEY: undefined,
   };
 
+  it('should suggest --collect.url when --url is used and no site is found', async () => {
+    await withTmpDir(async cwd => {
+      const {stderr, status} = await runCLI(
+        ['autorun', '--url=https://example.test', '--collect.method=psi'],
+        {cwd, env}
+      );
+      expect(status).toBe(1);
+      expect(stderr).toContain('--url');
+      expect(stderr).toContain('--collect.url=');
+      expect(stderr).not.toContain('staticDistDir');
+    });
+  });
+
+  it('should keep the static directory error for a positional argument after --', async () => {
+    await withTmpDir(async cwd => {
+      const {stderr, status} = await runCLI(
+        ['autorun', '--collect.method=psi', '--', '--url=https://example.test'],
+        {cwd, env}
+      );
+      expect(status).toBe(1);
+      expect(stderr).toContain('--collect.staticDistDir');
+      expect(stderr).not.toContain('--collect.url=');
+    });
+  });
+
+  it('should keep using the configured URL when --url is also passed', async () => {
+    await withTmpDir(async cwd => {
+      const rcFile = path.join(cwd, 'lighthouserc.json');
+      const ci = {
+        collect: {url: ['https://configured.test'], numberOfRuns: 1},
+        assert: {assertions: {'viewport-insight': 'warn'}},
+      };
+      fs.writeFileSync(rcFile, JSON.stringify({ci}));
+
+      const {stdout, status} = await runCLI(
+        [
+          'autorun',
+          `--config=${rcFile}`,
+          '--url=https://ignored.test',
+          `--collect.chrome-path=${process.execPath}`,
+        ],
+        {cwd, env, useMockLhr: true}
+      );
+      expect(status).toBe(0);
+      expect(stdout).toContain('Running Lighthouse 1 time(s) on https://configured.test');
+      expect(stdout).not.toContain('https://ignored.test');
+    });
+  });
+
   it.each([
     {source: 'the CLI flag', args: ['--collect.method=psi'], overrides: {}},
     {source: 'the environment variable', args: [], overrides: {LHCI_COLLECT__METHOD: 'psi'}},

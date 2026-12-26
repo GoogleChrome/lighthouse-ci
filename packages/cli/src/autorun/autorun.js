@@ -80,6 +80,14 @@ function findBuildDir() {
     }
   }
 
+  // Only diagnose an explicit flag, since config files can also populate the top-level url.
+  for (const arg of process.argv.slice(2)) {
+    if (arg === '--') break;
+    if (arg.startsWith('--url=')) {
+      throw new Error('lhci autorun does not support --url. Use --collect.url=<url> instead.');
+    }
+  }
+
   process.stderr.write('\nERROR:\n');
   process.stderr.write('Unable to automatically determine the location of static site files.\n');
   process.stderr.write('Use the CLI flag --collect.staticDistDir or a lighthouserc config file ');

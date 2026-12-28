@@ -347,6 +347,15 @@ describe('build-context.js', () => {
       expect(buildContext.getGitHubRepoSlug()).toEqual('example/repo');
     });
 
+    it.each([
+      'https://github.com/example/example.github.io',
+      'https://github.com/example/example.github.io.git',
+      'git@github.com:example/example.github.io.git/',
+    ])('should keep the full name of a GitHub Pages repo (%s)', remote => {
+      process.env.LHCI_BUILD_CONTEXT__GIT_REMOTE = remote;
+      expect(buildContext.getGitHubRepoSlug()).toEqual('example/example.github.io');
+    });
+
     it('should fallback to getGitRemote result', () => {
       expect(buildContext.getGitHubRepoSlug()).toEqual('GoogleChrome/lighthouse-ci');
     });

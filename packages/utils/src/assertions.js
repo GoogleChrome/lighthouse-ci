@@ -49,7 +49,11 @@ const AUDIT_TYPE_VALUE_GETTERS = {
     if (result.scoreDisplayMode === 'informative') return 0;
     return undefined;
   },
-  maxLength: result => (result.details && result.details.items && result.details.items.length) || 0,
+  maxLength: result => {
+    // An audit that crashed has no items either, but that doesn't mean it found nothing.
+    if (result.scoreDisplayMode === 'error') return undefined;
+    return (result.details && result.details.items && result.details.items.length) || 0;
+  },
   maxNumericValue: result => result.numericValue,
 };
 

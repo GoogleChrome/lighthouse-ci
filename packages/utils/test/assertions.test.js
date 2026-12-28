@@ -356,6 +356,58 @@ describe('getAllAssertionResults', () => {
     });
   });
 
+  describe('audits that crashed', () => {
+    const crashed = {score: null, scoreDisplayMode: 'error', errorMessage: 'Protocol timeout'};
+    const run = audit => ({finalUrl: 'http://page-1.com', audits: {'unused-javascript': audit}});
+    const itemsRun = length => run({score: 0, details: {items: new Array(length).fill({})}});
+    const assertRuns = (runs, options) =>
+      getAllAssertionResults({assertions: {'unused-javascript': ['error', options]}}, runs);
+
+    it.each(['optimistic', 'median', 'pessimistic'])(
+      'should fail maxLength when every run crashed (%s)',
+      aggregationMethod => {
+        const results = assertRuns([run(crashed), run(crashed)], {aggregationMethod, maxLength: 0});
+        expect(results).toMatchObject([
+          {
+            name: 'maxLength',
+            actual: NaN,
+            values: [NaN, NaN],
+            passed: false,
+            message: expect.stringContaining('did not produce a value'),
+          },
+        ]);
+      }
+    );
+
+    it('should not count a crashed run as 0 items', () => {
+      const runs = [itemsRun(5), itemsRun(6), run(crashed)];
+      expect(assertRuns(runs, {maxLength: 2})).toMatchObject([{actual: 5, values: [5, 6]}]);
+      expect(assertRuns(runs, {maxLength: 2, aggregationMethod: 'median'})).toMatchObject([
+        {actual: 5.5, values: [5, 6]},
+      ]);
+      expect(assertRuns(runs, {maxLength: 9, aggregationMethod: 'pessimistic'})).toMatchObject([
+        {actual: NaN, values: [5, 6, NaN]},
+      ]);
+      expect(assertRuns(runs, {maxLength: 5})).toEqual([]);
+    });
+
+    it('should fail the recommended preset', () => {
+      const results = getAllAssertionResults({preset: 'lighthouse:recommended', assertions: {}}, [
+        run(crashed),
+      ]);
+      const result = results.find(result => result.auditId === 'unused-javascript');
+      expect(result).toMatchObject({name: 'maxLength', level: 'error', passed: false});
+    });
+
+    it.each(['notApplicable', 'informative', 'binary'])(
+      'should still count 0 items without details (%s)',
+      scoreDisplayMode => {
+        const audit = {score: scoreDisplayMode === 'binary' ? 1 : null, scoreDisplayMode};
+        expect(assertRuns([run(audit)], {maxLength: 0})).toEqual([]);
+      }
+    );
+  });
+
   describe('aggregationMethod', () => {
     it('should default to aggregationMethod optimistic', () => {
       const assertions = {

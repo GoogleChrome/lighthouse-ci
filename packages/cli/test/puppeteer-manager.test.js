@@ -95,6 +95,32 @@ describe('PuppeteerManager', () => {
     }
   });
 
+  it.each([
+    {type: 'relative', getScriptPath: () => './script.js'},
+    {type: 'absolute', getScriptPath: dir => path.join(dir, 'script.js')},
+  ])('runs a puppeteerScript with a $type path', async ({getScriptPath}) => {
+    const projectDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lhci-puppeteer-'));
+    fs.writeFileSync(
+      path.join(projectDir, 'script.js'),
+      'module.exports = (browser, {url}) => browser.visit(url);'
+    );
+    const visit = jest.fn();
+    const cwdSpy = jest.spyOn(process, 'cwd').mockReturnValue(projectDir);
+    const requireSpy = jest
+      .spyOn(PuppeteerManager, '_requirePuppeteer')
+      .mockReturnValue(/** @type {any} */ ({launch: async () => ({visit})}));
+
+    try {
+      const manager = new PuppeteerManager({puppeteerScript: getScriptPath(projectDir)});
+      await manager.invokePuppeteerScriptForUrl('http://example.com');
+      expect(visit).toHaveBeenCalledWith('http://example.com');
+    } finally {
+      cwdSpy.mockRestore();
+      requireSpy.mockRestore();
+      fs.rmSync(projectDir, {recursive: true, force: true});
+    }
+  });
+
   it('returns undefined from getChromiumPath when using puppeteer-core', async () => {
     const requireSpy = jest
       .spyOn(PuppeteerManager, '_requirePuppeteer')

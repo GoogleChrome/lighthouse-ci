@@ -119,7 +119,7 @@ class PuppeteerManager {
 
     const browser = await this._getBrowser();
     /** @type {PuppeteerScript} */
-    const script = require(path.join(process.cwd(), scriptPath));
+    const script = require(path.resolve(process.cwd(), scriptPath));
     await script(browser, {url, options: this._options});
   }
 

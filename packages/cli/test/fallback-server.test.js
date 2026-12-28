@@ -73,6 +73,31 @@ describe('fallbackServer', () => {
     });
   });
 
+  describe('#getAvailableUrls()', () => {
+    const files = ['100%.html', 'c#.html', 'two words.html', 'über.html'];
+    let tmpDir = '';
+
+    beforeAll(async () => {
+      tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lhci-fallback'));
+      for (const file of files) fs.writeFileSync(path.join(tmpDir, file), `body of ${file}`);
+      server = await startFallbackServer(tmpDir, {isSinglePageApplication: false});
+    });
+
+    afterAll(async () => {
+      await server.close();
+      fs.rmSync(tmpDir, {recursive: true, force: true});
+    });
+
+    it('should escape special characters in file names', async () => {
+      const urls = server.getAvailableUrls(0);
+      // The autodiscoverUrlBlocklist is compared against normalized URLs.
+      expect(urls).toEqual(urls.map(url => new URL(url).href));
+
+      const bodies = await Promise.all(urls.map(async url => (await fetch(url)).text()));
+      expect(bodies.sort()).toEqual(files.map(file => `body of ${file}`).sort());
+    });
+  });
+
   describe('#readHtmlFilesInDirectory()', () => {
     let tmpDir = '';
 

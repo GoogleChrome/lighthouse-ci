@@ -86,7 +86,12 @@ class FallbackServer {
       maxDepth = 2;
     }
     const htmlFiles = FallbackServer.readHtmlFilesInDirectory(this._pathToBuildDir, maxDepth);
-    return htmlFiles.map(({file}) => `http://localhost:${this._port}/${file}`);
+    return htmlFiles.map(({file}) => {
+      const url = new URL(`http://localhost:${this._port}`);
+      // The `pathname` setter escapes special characters like `#`, but leaves `%` as is.
+      url.pathname = file.replace(/%/g, '%25');
+      return url.href;
+    });
   }
 
   /**

@@ -9,7 +9,8 @@
 
 const fs = require('fs');
 const path = require('path');
-const {getOverrideArgsForCommand} = require('../src/autorun/autorun.js');
+const childProcess = require('child_process');
+const {getOverrideArgsForCommand, runCommand} = require('../src/autorun/autorun.js');
 const {runCLI, withTmpDir} = require('./test-utils.js');
 
 describe('getOverrideArgsForCommand', () => {
@@ -29,6 +30,23 @@ describe('getOverrideArgsForCommand', () => {
     const args = ['--upload.target', 'lhci'];
     const out = getOverrideArgsForCommand('upload', args);
     expect(out).toEqual(['--target']);
+  });
+});
+
+describe('runCommand', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('should fail when a child command is killed by a signal', async () => {
+    jest.spyOn(process.stdout, 'write').mockReturnValue(true);
+    jest.spyOn(childProcess, 'spawnSync').mockReturnValue({status: null, signal: 'SIGKILL'});
+    jest.spyOn(process, 'exit').mockImplementation(code => {
+      throw new Error(`Exited with ${code}`);
+    });
+
+    const config = path.join(__dirname, 'fixtures/lighthouserc.js');
+    await expect(runCommand({config})).rejects.toThrow('Exited with 1');
   });
 });
 

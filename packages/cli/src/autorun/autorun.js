@@ -58,12 +58,13 @@ function buildCommand(yargs) {
  */
 function runChildCommand(command, args = [], overrideArgs = getOverrideArgsForCommand(command)) {
   const combinedArgs = [process.argv[1], command, ...args, ...overrideArgs];
-  const {status = -1} = childProcess.spawnSync(process.argv[0], combinedArgs.filter(Boolean), {
+  const {status} = childProcess.spawnSync(process.argv[0], combinedArgs.filter(Boolean), {
     stdio: 'inherit',
   });
 
   process.stdout.write('\n');
-  return {status: status || 0};
+  // `status` is null when the child was killed by a signal, e.g. when running out of memory.
+  return {status: status === null ? 1 : status};
 }
 
 /** @return {string} */

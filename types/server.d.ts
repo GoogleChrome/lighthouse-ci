@@ -56,7 +56,10 @@ declare global {
         updatedAt?: string;
       }
 
+      export type UserTiming = `${'mark' | 'measure'}:${string}`;
+
       export type StatisticName =
+        | `user-timing:${UserTiming}`
         | 'meta_lighthouse_version'
         | 'audit_interactive_median'
         | 'audit_first-contentful-paint_median'
@@ -166,6 +169,7 @@ declare global {
 
       export interface StorageOptions {
         storageMethod: 'sql' | 'spanner';
+        userTimings?: UserTiming[];
         sqlDialect: 'sqlite' | 'mysql' | 'postgres';
         sqlDialectOptions?: {
           socketPath?: string;

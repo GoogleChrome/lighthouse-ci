@@ -48,6 +48,33 @@ function auditNumericValueMedian(auditId) {
 }
 
 /**
+ * @param {'Mark'|'Measure'} timingType
+ * @param {string} name
+ * @return {StatisticFn}
+ */
+function userTimingMedian(timingType, name) {
+  return lhrs => {
+    const runMedians = [];
+    for (const lhr of lhrs) {
+      const details = lhr.audits?.['user-timings']?.details;
+      if (details?.type !== 'table' || !Array.isArray(details.items)) continue;
+
+      const values = [];
+      for (const item of details.items) {
+        if (item?.timingType !== timingType || item.name !== name) continue;
+        const value = timingType === 'Mark' ? item.startTime : item.duration;
+        // Only store times representable by the statistics table's DECIMAL(12, 4).
+        if (typeof value === 'number' && value >= 0 && value <= 99999999.9999) values.push(value);
+      }
+
+      // Give each reporting run one vote, even if the event occurred multiple times.
+      if (values.length) runMedians.push(median(values).value);
+    }
+    return median(runMedians);
+  };
+}
+
+/**
  * @param {string} categoryId
  * @return {StatisticFn}
  */
@@ -189,5 +216,27 @@ const definitions = {
   'auditgroup_seo-crawl_na': auditGroupCountOfMedianLhr('seo-crawl', 'na'),
 };
 
+/** @param {LHCI.ServerCommand.UserTiming[]} [userTimings] */
+function getDefinitions(userTimings = []) {
+  if (!Array.isArray(userTimings) || userTimings.length > 20) {
+    throw new Error('storage.userTimings must be an array of at most 20 entries');
+  }
+  if (!userTimings.length) return definitions;
+
+  const result = {...definitions};
+  for (const timing of userTimings) {
+    const match = typeof timing === 'string' && /^(mark|measure):(.+)$/u.exec(timing);
+    // Leave room for the prefix and type in the 100-character statistic name.
+    if (!match || match[2].length > 80 || match[2].includes('\0')) {
+      throw new Error('Expected mark:<name> or measure:<name> with a name of 1 to 80 characters');
+    }
+    result[`user-timing:${timing}`] = userTimingMedian(
+      match[1] === 'mark' ? 'Mark' : 'Measure',
+      match[2]
+    );
+  }
+  return result;
+}
+
 // Keep the export separate from declaration to enable tsc to typecheck the `@type` annotation.
-module.exports = {definitions, VERSION: 2};
+module.exports = {definitions, getDefinitions, VERSION: 2};

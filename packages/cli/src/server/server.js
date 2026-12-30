@@ -31,6 +31,11 @@ function buildCommand(yargs) {
       choices: ['sql', 'spanner'],
       default: 'sql',
     },
+    'storage.userTimings': {
+      type: 'array',
+      description:
+        'Track up to 20 exact User Timing entries on the Performance timeline, e.g. mark:cart.ready or measure:cart.work.',
+    },
     'storage.sqlDialect': {
       type: 'string',
       choices: ['sqlite', 'postgres', 'mysql'],

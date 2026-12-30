@@ -54,8 +54,12 @@ const AUDIT_GROUP_PREFIX_BY_CATEGORY_ID = {
 
 /** @param {PropsWithState} props */
 const MetricLineGraphs = props => {
+  const byName = _.groupIntoMap(props.statistics, s => s.name);
   /** @param {LHCI.ServerCommand.Statistic['name']} name */
-  const stats = name => props.statistics.filter(s => s.name === name);
+  const stats = name => byName.get(name) || [];
+  const userTimings = [...byName.keys()]
+    .filter(name => name.startsWith('user-timing:') && stats(name).some(s => s.value >= 0))
+    .sort();
 
   return (
     <Fragment>
@@ -126,6 +130,18 @@ const MetricLineGraphs = props => {
           },
         ]}
       />
+      {userTimings.map(name => (
+        <MetricLineGraph
+          key={name}
+          pinned={props.pinned}
+          setPinned={props.setPinned}
+          selectedBuildId={props.selectedBuildId}
+          setSelectedBuildId={props.setSelectedBuildId}
+          metrics={[
+            {abbreviation: 'UT', label: name.slice('user-timing:'.length), statistics: stats(name)},
+          ]}
+        />
+      ))}
     </Fragment>
   );
 };

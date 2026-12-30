@@ -15,6 +15,8 @@ const {
 } = require('../statistic-definitions.js');
 const {E404} = require('../express-utils.js');
 
+/** @typedef {StorageMethod & {statisticDefinitions?: typeof statisticDefinitions}} StatisticsStorage */
+
 /** @param {string} name @return {{end(): void}} */
 const startDebugTimer = name => {
   const start = Date.now();
@@ -277,7 +279,7 @@ class StorageMethod {
   }
 
   /**
-   * @param {StorageMethod} storageMethod
+   * @param {StatisticsStorage} storageMethod
    * @param {string} projectId
    * @param {string} buildId
    * @return {Promise<Array<LHCI.ServerCommand.Statistic>>}
@@ -289,13 +291,29 @@ class StorageMethod {
     if (build.lifecycle !== 'sealed') return [];
 
     const urls = await storageMethod.getUrls(projectId, buildId);
-    const statisicDefinitionEntries = Object.entries(statisticDefinitions);
-    const existingStatistics = await storageMethod._getStatistics(projectId, buildId);
-    if (
-      existingStatistics.length === urls.length * statisicDefinitionEntries.length &&
-      existingStatistics.every(stat => stat.version === STATISTIC_VERSION)
-    ) {
-      return existingStatistics;
+    const definitions = storageMethod.statisticDefinitions || statisticDefinitions;
+    const urlSet = new Set(urls.map(u => u.url));
+    const expectedCount = urlSet.size * Object.keys(definitions).length;
+    // Always filter against active definitions so inactive/stale user-timing rows
+    // never leak or mask missing built-in statistics on an exact count collision.
+    const existingStatistics = (await storageMethod._getStatistics(projectId, buildId)).filter(s =>
+      Object.prototype.hasOwnProperty.call(definitions, s.name)
+    );
+    if (existingStatistics.length === expectedCount) {
+      /** @type {Map<string, Set<string>>} */
+      const seenByUrl = new Map();
+      const isComplete = existingStatistics.every(stat => {
+        if (stat.version !== STATISTIC_VERSION || !urlSet.has(stat.url)) return false;
+        let seenNames = seenByUrl.get(stat.url);
+        if (!seenNames) {
+          seenNames = new Set();
+          seenByUrl.set(stat.url, seenNames);
+        }
+        if (seenNames.has(stat.name)) return false;
+        seenNames.add(stat.name);
+        return true;
+      });
+      if (isComplete) return existingStatistics;
     }
 
     const {statistics} = await this.createStatistics(storageMethod, build, {existingStatistics});
@@ -304,7 +322,7 @@ class StorageMethod {
 
   /**
    * @template TTransactionHandle
-   * @param {StorageMethod} storageMethod
+   * @param {StatisticsStorage} storageMethod
    * @param {LHCI.ServerCommand.Build} build
    * @param {{transaction?: TTransactionHandle, existingStatistics?: Array<LHCI.ServerCommand.Statistic>}} context
    * @return {Promise<{statistics: Array<LHCI.ServerCommand.Statistic>, representativeRuns: Array<LHCI.ServerCommand.Run>}>}
@@ -323,12 +341,14 @@ class StorageMethod {
     runsTimer.end();
 
     log(`creating statistics for ${runs.length} run(s)`);
-    const statisicDefinitionEntries = Object.entries(statisticDefinitions);
+    const statisticDefinitionEntries = Object.entries(
+      storageMethod.statisticDefinitions || statisticDefinitions
+    );
     const existingStatistics = context.existingStatistics || [];
 
     const statisticsTimer = startDebugTimer('createStatistics.getStatistics');
     const statistics = await _.mapWithConcurrency(
-      statisicDefinitionEntries,
+      statisticDefinitionEntries,
       async ([key, fn]) => {
         const name = /** @type {LHCI.ServerCommand.StatisticName} */ (key);
 

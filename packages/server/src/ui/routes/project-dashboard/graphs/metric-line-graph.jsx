@@ -36,7 +36,7 @@ const STROKE_DASHARRAY_OPTIONS = [
 
 /** @typedef {import('../project-category-summaries.jsx').StatisticWithBuild} StatisticWithBuild */
 
-/** @typedef {{statistics: Array<StatisticWithBuild>, abbreviation: string, label: string, scoreLevels: [number, number]}} MetricLineDef */
+/** @typedef {{statistics: Array<StatisticWithBuild>, abbreviation: string, label: string, scoreLevels?: [number, number]}} MetricLineDef */
 
 /**
  * @typedef LineGraphData
@@ -69,16 +69,17 @@ function buildXScale(graphWidth, data) {
 function renderLineGraph(rootEl, data) {
   const {metrics} = data;
   const isUnitless = data.unit === 'unitless';
-  const unitDivisor = isUnitless ? 1 : 1000;
   const {svg, masks, graphWidth, graphHeight} = createRootSvg(rootEl, GRAPH_MARGIN);
 
   const validValues = metrics
     .map(m => m.statistics.filter(s => s.value >= 0).map(s => s.value))
     .reduce((a, b) => a.concat(b), []);
   const yMax = validValues.length ? Math.max(...validValues) : 0;
+  const useMilliseconds = !isUnitless && !metrics[0].scoreLevels && yMax < 1000;
+  const unitDivisor = isUnitless || useMilliseconds ? 1 : 1000;
   const yMaxDomain = isUnitless
     ? Math.max(Math.ceil(yMax * 1.1 * 10) / 10, 0.2)
-    : Math.max(Math.ceil((yMax * 1.1) / 1000), 1);
+    : Math.max(Math.ceil((yMax * 1.1) / unitDivisor), 1);
 
   const xScale = buildXScale(graphWidth, data);
   const yScale = d3.scaleLinear().domain([0, yMaxDomain]).range([graphHeight, 0]);
@@ -87,6 +88,7 @@ function renderLineGraph(rootEl, data) {
     .ticks(isUnitless ? 5 : Math.min(yMaxDomain, 6))
     .tickFormat(isUnitless ? d3.format('.2~f') : d => d3.format('.0f')(d) + 's')
     .tickSize(0);
+  if (useMilliseconds) yAxis.ticks(5).tickFormat(d => d + 'ms');
   /** @type {() => import('d3').Line<StatisticWithBuild>} */
   const statisticLine = d3.line;
 
@@ -127,6 +129,21 @@ function renderLineGraph(rootEl, data) {
       .style('stroke-dasharray', dasharray)
       .attr('class', `metric-line-graph__line`)
       .attr('d', metricLine);
+
+    // Unscored timings can have isolated samples between gaps. Show those points too.
+    if (!metric.scoreLevels) {
+      svg
+        .append('g')
+        .selectAll('circle')
+        .data(metric.statistics.filter(d => d.value >= 0))
+        .enter()
+        .append('circle')
+        .attr('cx', d => xScale(metric.statistics.indexOf(d)))
+        .attr('cy', d => yScale(d.value / unitDivisor))
+        .attr('r', 2)
+        .attr('fill', 'var(--secondary-text-color)');
+      continue;
+    }
 
     // The mask of the colorful version displayed on hover
     masks
@@ -235,7 +252,10 @@ const HoverCardWithMetricValue = props => {
     children = (
       <div className="metric-line-graph__hover-card-data">
         <div
-          className={`text--${getMetricScoreLevel(statistic.value, selectedMetric.scoreLevels)}`}
+          className={
+            selectedMetric.scoreLevels &&
+            `text--${getMetricScoreLevel(statistic.value, selectedMetric.scoreLevels)}`
+          }
         >
           {statistic.value === -1 ? (
             <span>Not Available</span>
@@ -248,7 +268,9 @@ const HoverCardWithMetricValue = props => {
             </span>
           ) : (
             <Fragment>
-              {statistic.value.toLocaleString(undefined, {maximumFractionDigits: 0})}
+              {statistic.value.toLocaleString(undefined, {
+                maximumFractionDigits: selectedMetric.scoreLevels ? 0 : 4,
+              })}
               <Nbsp />
               ms
             </Fragment>

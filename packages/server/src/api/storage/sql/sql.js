@@ -15,6 +15,7 @@ const {omit, padEnd} = require('@lhci/utils/src/lodash.js');
 const {hashAdminToken, generateAdminToken} = require('../auth.js');
 const {E422} = require('../../express-utils.js');
 const StorageMethod = require('../storage-method.js');
+const {getDefinitions} = require('../../statistic-definitions.js');
 const projectModelDefn = require('./project-model.js');
 const buildModelDefn = require('./build-model.js');
 const runModelDefn = require('./run-model.js');
@@ -269,6 +270,8 @@ class SqlStorageMethod {
    * @return {Promise<void>}
    */
   async initialize(options) {
+    this.statisticDefinitions = getDefinitions(options.userTimings);
+    this._binaryTimingNames = options.sqlDialect === 'mysql' && !!options.userTimings?.length;
     if (!buildModelDefn.attributes.projectId.references) throw new Error('Invalid buildModel');
     if (!runModelDefn.attributes.projectId.references) throw new Error('Invalid runModel');
     if (!runModelDefn.attributes.buildId.references) throw new Error('Invalid runModel');
@@ -715,17 +718,15 @@ class SqlStorageMethod {
     const transaction = context && context.transaction;
     const {statisticModel} = this._sql();
     logVerbose('[_createOrUpdateStatistic] looking up existing statistic');
-    const existing = this._valueOrNull(
-      await statisticModel.findOne({
-        where: {
-          projectId: unsavedStatistic.projectId,
-          buildId: unsavedStatistic.buildId,
-          url: unsavedStatistic.url,
-          name: unsavedStatistic.name,
-        },
-        transaction,
-      })
-    );
+    const {projectId, buildId, url, name} = unsavedStatistic;
+    /** @type {import('sequelize').WhereOptions<LHCI.ServerCommand.Statistic>} */
+    let where = {projectId, buildId, url, name};
+    // MySQL's default collation would merge e.g. mark:ready and mark:Ready.
+    if (this._binaryTimingNames && name.startsWith('user-timing:')) {
+      const exactName = Sequelize.where(Sequelize.cast(Sequelize.col('name'), 'BINARY'), name);
+      where = {[Op.and]: [where, exactName]};
+    }
+    const existing = this._valueOrNull(await statisticModel.findOne({where, transaction}));
 
     /** @type {LHCI.ServerCommand.Statistic} */
     let statistic;

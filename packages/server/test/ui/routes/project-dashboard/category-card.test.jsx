@@ -58,6 +58,34 @@ function makeStat(build, name, value) {
   };
 }
 
+describe('CategoryCard user timings', () => {
+  it('plots exact names separately, with gaps for missing builds and points for zero', async () => {
+    const builds = [1, 2, 3].map(i => makeBuild('b' + i, `2025-01-0${i}T12:00:00.000Z`));
+    const statistics = builds.flatMap((build, i) => [
+      makeStat(build, 'user-timing:mark:cart:ready', 10),
+      makeStat(build, 'user-timing:measure:cart:ready', [40, -1, 0][i]),
+    ]);
+    const {getByText} = render(
+      <CategoryCard
+        category={{id: 'performance', title: 'Performance', score: 0, auditRefs: []}}
+        statistics={statistics}
+        builds={builds}
+        loadingState="loaded"
+        buildLimit={25}
+        setBuildLimit={() => {}}
+      />
+    );
+
+    await wait(() => expect(getByText('mark:cart:ready')).toBeTruthy());
+    const measure = getByText('measure:cart:ready').closest('.metric-line-graph');
+    await wait(() => expect(measure.querySelectorAll('.graph-hitbox')).toHaveLength(3));
+    expect(measure.querySelector('.y-axis text').textContent).toMatch(/ms$/);
+    const line = measure.querySelector('.metric-line-graph__line');
+    expect(line.getAttribute('d').match(/M/g)).toHaveLength(2);
+    expect(measure.querySelectorAll('circle')).toHaveLength(2);
+  });
+});
+
 describe('CategoryCard CLS median graphs', () => {
   const build1 = makeBuild('b1', '2025-01-01T12:00:00.000Z');
   const build2 = makeBuild('b2', '2025-01-02T12:00:00.000Z');

@@ -143,7 +143,9 @@ export const DefaultWithVersionChanges = () => {
 
 // Exercise the same selection and pin state used by the dashboard.
 export const Interactive = () => {
-  const [selectedBuildId, setSelectedBuildId] = useState();
+  const [selectedBuildId, setSelectedBuildId] = useState(
+    /** @type {string|undefined} */ (undefined)
+  );
   const [pinned, setPinned] = useState(false);
   return (
     <Wrapper>

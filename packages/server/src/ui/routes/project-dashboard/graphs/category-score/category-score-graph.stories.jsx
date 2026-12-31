@@ -5,6 +5,7 @@
  */
 
 import {h} from 'preact';
+import {useState} from 'preact/hooks';
 import {action} from '@storybook/addon-actions';
 import {CategoryScoreTimelineGraph} from './category-score-graph';
 
@@ -139,3 +140,23 @@ export const DefaultWithVersionChanges = () => {
     </Wrapper>
   );
 };
+
+// Exercise the same selection and pin state used by the dashboard.
+export const Interactive = () => {
+  const [selectedBuildId, setSelectedBuildId] = useState(
+    /** @type {string|undefined} */ (undefined)
+  );
+  const [pinned, setPinned] = useState(false);
+  return (
+    <Wrapper>
+      <CategoryScoreTimelineGraph
+        {...defaultProps}
+        selectedBuildId={selectedBuildId}
+        setSelectedBuildId={setSelectedBuildId}
+        pinned={pinned}
+        setPinned={setPinned}
+      />
+    </Wrapper>
+  );
+};
+Interactive.parameters = {storyshots: {disable: true}};

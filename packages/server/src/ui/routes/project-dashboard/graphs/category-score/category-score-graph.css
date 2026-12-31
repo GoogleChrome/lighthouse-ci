@@ -172,3 +172,12 @@
   font-size: var(--base-font-size);
   margin-right: calc(var(--base-spacing) / 2);
 }
+
+/* The timeline preview must not intercept the graph. Click the graph to pin it. */
+.category-score-graph:not(.category-score-graph--distribution) .hover-card {
+  pointer-events: none;
+}
+
+.category-score-graph:not(.category-score-graph--distribution) .hover-card--pinned {
+  pointer-events: auto;
+}

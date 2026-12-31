@@ -49,6 +49,7 @@ declare global {
         psiApiEndpoint?: string;
         psiStrategy?: 'mobile'|'desktop';
         staticDistDir?: string;
+        staticDistDirHtmlExtensionFallback?: boolean;
         isSinglePageApplication?: boolean;
         startServerCommand?: string;
         startServerReadyTimeout: number;

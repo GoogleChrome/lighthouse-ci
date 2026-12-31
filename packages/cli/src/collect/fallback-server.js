@@ -23,13 +23,15 @@ class FallbackServer {
   /**
    * @param {string} pathToBuildDir
    * @param {boolean|undefined} isSinglePageApplication
+   * @param {boolean|undefined} htmlExtensionFallback
    */
-  constructor(pathToBuildDir, isSinglePageApplication) {
+  constructor(pathToBuildDir, isSinglePageApplication, htmlExtensionFallback) {
     this._pathToBuildDir = pathToBuildDir;
     this._app = express();
     this._app.use(compression());
-    this._app.use('/', express.static(pathToBuildDir));
-    this._app.use('/app', express.static(pathToBuildDir));
+    const staticOptions = htmlExtensionFallback ? {extensions: ['html']} : {};
+    this._app.use('/', express.static(pathToBuildDir, staticOptions));
+    this._app.use('/app', express.static(pathToBuildDir, staticOptions));
     if (isSinglePageApplication) {
       this._app.use('/*', (req, res) => res.sendFile(pathToBuildDir + '/index.html'));
     }

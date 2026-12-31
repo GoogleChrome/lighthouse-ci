@@ -52,6 +52,11 @@ function buildCommand(yargs) {
     staticDistDir: {
       description: 'The build directory where your HTML files to run Lighthouse on are located.',
     },
+    staticDistDirHtmlExtensionFallback: {
+      type: 'boolean',
+      default: false,
+      description: 'Serve matching .html files for extensionless paths in staticDistDir.',
+    },
     isSinglePageApplication: {
       description:
         'If the application is created by Single Page Application, enable redirect to index.html.',
@@ -179,7 +184,11 @@ async function startServerAndDetermineUrls(options) {
   }
 
   const pathToBuildDir = path.resolve(process.cwd(), options.staticDistDir);
-  const server = new FallbackServer(pathToBuildDir, options.isSinglePageApplication);
+  const server = new FallbackServer(
+    pathToBuildDir,
+    options.isSinglePageApplication,
+    options.staticDistDirHtmlExtensionFallback
+  );
   await server.listen();
   process.stdout.write(`Started a web server on port ${server.port}...\n`);
 

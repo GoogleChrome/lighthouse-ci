@@ -272,6 +272,12 @@ The path to the directory where the project's productionized static assets are k
 
 Use this option when the project is a static website to be hosted locally that does not require a separate server. **DO NOT** use this option if `url` will point to an origin that isn't `localhost` or the project uses `startServerCommand` to start a separate server.
 
+#### `staticDistDirHtmlExtensionFallback`
+
+When enabled, the `staticDistDir` server tries a matching `.html` file for an extensionless path, for example `/checkout` to `/checkout.html`. The default is `false`; this has no effect without `staticDistDir`. Enable it only when this matches your deployment's routing behavior.
+
+Within each static mount, existing files and directories take precedence over the HTML fallback. A directory request without a trailing slash is redirected even if it has no index file. For example, if both `blog.html` and an index-less `blog/` directory exist, `/blog` redirects to `/blog/` rather than serving `blog.html`; the result may be a 404 or the SPA index. Do not enable this option for a deployment that expects the sibling HTML file to win in this case. Paths ending in `/` or with a final-segment extension such as `/dotted.path` are not retried with `.html`. The root mount is checked before the `/app` alias, including its HTML fallback: for example, `app/foo.html` can take precedence over the alias for `foo`. If `isSinglePageApplication` is enabled, requests not served by the static mounts fall back to `index.html`. This does not change autodiscovered URLs.
+
 #### `isSinglePageApplication`
 
 Boolean that controls whether the static server started in `staticDistDir` should act like a single-page application that serves `index.html` instead of a 404 for unrecognized paths. This flag has no function when `staticDistDir` is not set.

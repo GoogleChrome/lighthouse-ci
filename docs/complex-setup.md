@@ -150,7 +150,7 @@ The setup so far will automatically assert the Lighthouse team's recommended set
     "assert": {
       "preset": "lighthouse:recommended",
       "assertions": {
-        "uses-responsive-images": "off",
+        "image-delivery-insight": "off",
         ... other overrides you need
       }
     }

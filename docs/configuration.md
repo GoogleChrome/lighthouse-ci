@@ -38,7 +38,7 @@ lhci upload --serverBaseUrl=https://example.com
 Of course CLI flags can set options as well in addition to nested properties!
 
 ```bash
-lhci assert --preset=lighthouse:recommended --assertions.uses-webp-images=off
+lhci assert --preset=lighthouse:recommended --assertions.image-delivery-insight=off
 ```
 
 ## File Structure
@@ -700,7 +700,7 @@ Options:
 
 #### `assertions`
 
-The result of any audit in Lighthouse can be asserted. Assertions are keyed by the Lighthouse audit ID and follow an eslint-style format of `level | [level, options]`. For a reference of the audit IDs in each category, you can take a look at the [default Lighthouse config](https://github.com/GoogleChrome/lighthouse/blob/main/core/config/default-config.js). When no options are set, the default options of `{"aggregationMethod": "optimistic", "minScore": 1}` are used.
+The result of any audit in Lighthouse can be asserted. Assertions are keyed by the Lighthouse audit ID and follow an eslint-style format of `level | [level, options]`. For a reference of the audit IDs in each category, you can take a look at the [default Lighthouse config](https://github.com/GoogleChrome/lighthouse/blob/main/core/config/default-config.js). When no options are set, the default options of `{"aggregationMethod": "optimistic", "minScore": 0.9}` are used.
 
 ```jsonc
 {
@@ -708,8 +708,8 @@ The result of any audit in Lighthouse can be asserted. Assertions are keyed by t
     "assert": {
       "assertions": {
         "first-contentful-paint": "off",
-        "installable-manifest": ["warn", {"minScore": 1}],
-        "uses-responsive-images": ["error", {"maxLength": 0}]
+        "meta-description": ["warn", {"minScore": 1}],
+        "image-delivery-insight": ["error", {"maxLength": 0}]
       }
     }
   }
@@ -826,7 +826,7 @@ There are three presets available to provide a good starting point. Presets can 
 - `lighthouse:recommended` - Asserts that every audit outside performance received a perfect score, that no resources were flagged for performance opportunities, and warns when metric values drop below a score of `90`. This is a more realistic base that disables hard failures for flaky audits.
 - `lighthouse:no-pwa` - `lighthouse:recommended` but without any of the PWA audits enabled.
 
-The below example uses the `lighthouse:no-pwa` preset but disables a few audits we're not quite ready to pass yet and increases the limit on an audit with a `numericValue`.
+The below example uses the `lighthouse:no-pwa` preset but disables a few audits we're not quite ready to pass yet and adds a limit to an audit with a `numericValue`.
 
 ```jsonc
 {
@@ -834,10 +834,9 @@ The below example uses the `lighthouse:no-pwa` preset but disables a few audits 
     "assert": {
       "preset": "lighthouse:no-pwa",
       "assertions": {
-        "dom-size": ["error", {"maxNumericValue": 3000}],
-        "offscreen-images": "off",
+        "dom-size-insight": ["error", {"maxNumericValue": 3000}],
         "color-contrast": "off",
-        "tap-targets": "off"
+        "target-size": "off"
       }
     }
   }
@@ -868,7 +867,7 @@ If you'd like to consolidate multiple assertion configuration files and avoid mu
     "assert": {
       "assertions": {
         "first-contentful-paint": ["warn", {"maxNumericValue": 4000}],
-        "viewport": "error",
+        "viewport-insight": "error",
         "resource-summary:document:size": ["error", {"maxNumericValue": 14000}],
         "resource-summary:font:count": ["warn", {"maxNumericValue": 1}],
         "resource-summary:third-party:count": ["warn", {"maxNumericValue": 5}]
@@ -1120,8 +1119,7 @@ If you're used to running Lighthouse on your project but still have some work to
     "assert": {
       "preset": "lighthouse:recommended",
       "assertions": {
-        "offscreen-images": "off",
-        "uses-webp-images": "off",
+        "image-delivery-insight": "off",
         "color-contrast": "off"
         // ...
       }
@@ -1529,8 +1527,7 @@ ci:
   assert:
     preset: lighthouse:recommended
     assertions:
-      offscreen-images: 'off'
-      uses-webp-images: 'off'
+      image-delivery-insight: 'off'
       color-contrast: 'off'
       first-contentful-paint:
         - error

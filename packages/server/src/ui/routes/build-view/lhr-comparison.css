@@ -9,7 +9,7 @@
 }
 
 .lhr-comparison__scores-and-dropdowns {
-  height: 260px;
+  min-height: 260px;
   width: calc(100% + 2 * var(--base-spacing));
   padding: var(--base-spacing);
   margin: calc(-1 * var(--base-spacing));
@@ -22,7 +22,7 @@
 .lhr-comparison--with-audit-selection .lhr-comparison__scores-and-dropdowns {
   background: none;
   border-bottom: none;
-  height: auto;
+  min-height: auto;
   margin-bottom: 0;
   padding-bottom: 0;
 }

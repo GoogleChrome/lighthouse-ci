@@ -436,17 +436,17 @@ To get back to passing, inspect the log output of the build and disable the audi
 For example if you had the build output:
 
 ```text
-  ✘  uses-rel-preload failure for minScore assertion
-       Preload key requests
-       https://web.dev/uses-rel-preload
+  ✘  meta-description failure for minScore assertion
+       Document does not have a meta description
+       https://developer.chrome.com/docs/lighthouse/seo/meta-description/
 
-        expected: >=1
-           found: 0.46
-      all values: 0.46, 0.46
+        expected: >=0.9
+           found: 0
+      all values: 0, 0
 
-  ✘  uses-rel-preconnect failure for maxLength assertion
-       Preconnect to required origins
-       https://web.dev/uses-rel-preconnect
+  ✘  unused-javascript failure for maxLength assertion
+       Reduce unused JavaScript
+       https://developer.chrome.com/docs/lighthouse/performance/unused-javascript/
 
         expected: <=0
            found: 1
@@ -462,8 +462,8 @@ module.exports = {
     assert: {
       preset: 'lighthouse:recommended',
       assertions: {
-        'uses-rel-preload': 'off',
-        'uses-rel-preconnect': 'off',
+        'meta-description': 'off',
+        'unused-javascript': 'off',
       },
     },
     // ...

@@ -6,14 +6,17 @@
 
 .lhr-comparison-scores {
   display: flex;
+  flex-wrap: wrap;
+  row-gap: calc(var(--base-spacing) * 2);
   width: 100%;
   margin-top: var(--base-spacing);
 }
 
 .lhr-comparison-scores-item {
   /* properties that affect how it's rendered within its parent */
-  flex-basis: 0;
-  flex-grow: 1;
+  flex: 1 1 17%;
+  max-width: 100%;
+  padding: 0 calc(var(--base-spacing) / 2);
 
   /* properties that affect how its children are rendered */
   display: flex;
@@ -23,6 +26,7 @@
 
 .lhr-comparison-scores-item__label {
   margin-top: var(--base-spacing);
+  max-width: 100%;
   font-size: var(--gauge-title-font-size);
   white-space: nowrap;
   overflow: hidden;

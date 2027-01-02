@@ -25,17 +25,22 @@ const StandardScoreItem = props => {
   const category = lhr.categories[categoryId];
   const baseCategory = baseLhr && baseLhr.categories[categoryId];
   /** @type {LHCI.NumericAuditDiff|undefined} */
-  const diff = baseCategory && {
-    auditId: '',
-    type: 'score',
-    baseValue: baseCategory.score,
-    compareValue: category.score,
-  };
+  const diff =
+    baseCategory && Number.isFinite(baseCategory.score) && Number.isFinite(category.score)
+      ? {
+          auditId: '',
+          type: 'score',
+          baseValue: baseCategory.score,
+          compareValue: category.score,
+        }
+      : undefined;
 
   return (
     <div key={categoryId} className={clsx('lhr-comparison-scores-item')}>
       <Gauge score={category.score} diff={diff} />
-      <div className="lhr-comparison-scores-item__label">{category.title}</div>
+      <div className="lhr-comparison-scores-item__label" title={category.title}>
+        {category.title}
+      </div>
       {diff ? <ScoreDeltaBadge diff={diff} className="lhr-comparison-scores-item__delta" /> : null}
     </div>
   );

@@ -9,12 +9,24 @@ import clsx from 'clsx';
 import './gauge.css';
 import {getDiffLabel} from '@lhci/utils/src/audit-diff-finder';
 
-/** @param {{className?: string, score: number, diff?: LHCI.NumericAuditDiff}} props */
+/** @param {{className?: string, score: number|null|undefined, diff?: LHCI.NumericAuditDiff}} props */
 export const Gauge = props => {
+  if (typeof props.score !== 'number' || !Number.isFinite(props.score)) {
+    return (
+      <div className="gauge gauge--neutral">
+        <span>N/A</span>
+      </div>
+    );
+  }
+
+  const validDiff =
+    props.diff && Number.isFinite(props.diff.baseValue) && Number.isFinite(props.diff.compareValue)
+      ? props.diff
+      : undefined;
   const score = Math.round(props.score * 100);
-  const rawBaseScore = props.diff ? props.diff.baseValue : props.score;
+  const rawBaseScore = validDiff ? validDiff.baseValue : props.score;
   const baseScore = Math.round(rawBaseScore * 100);
-  const label = props.diff ? getDiffLabel(props.diff) : 'neutral';
+  const label = validDiff ? getDiffLabel(validDiff) : 'neutral';
 
   // 352 is ~= 2 * Math.PI * gauge radius (56)
   // https://codepen.io/xgad/post/svg-radial-progress-meters

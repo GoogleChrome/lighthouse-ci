@@ -10,13 +10,14 @@
 
 import {h} from 'preact';
 import {computeAuditGroups} from '../../../../src/ui/routes/build-view/lhr-comparison.jsx';
+import {LhrComparisonScores} from '../../../../src/ui/routes/build-view/lhr-comparison-scores.jsx';
 import {
   swapLocaleWithMessages,
   resolveLocaleFile,
   hasIcuMessagePaths,
   formatLocaleOptionLabel,
 } from '../../../../src/ui/routes/build-view/lhr-locale.jsx';
-import {cleanup} from '../../../test-utils.js';
+import {render, cleanup} from '../../../test-utils.js';
 
 jest.mock('../../../../src/ui/layout/page');
 
@@ -346,6 +347,49 @@ describe('LhrComparison', () => {
       expect(localized.i18n.rendererFormattedStrings).toEqual({
         passedAuditsGroupTitle: 'Audits réussis',
       });
+    });
+  });
+
+  describe('LhrComparisonScores', () => {
+    it('should only show score changes when both categories have a score', () => {
+      const lhr = {
+        categories: {
+          performance: {title: 'Performance', score: 0.9},
+          informative: {title: 'Informative', score: null},
+          unavailable: {title: 'Unavailable', score: NaN},
+          missing: {title: 'Missing'},
+          zero: {title: 'Zero', score: 0},
+          custom: {title: 'Plugin category with a long title', score: 0.7},
+        },
+      };
+      const baseLhr = {
+        categories: {
+          performance: {score: null},
+          informative: {score: 0.8},
+          unavailable: {score: 0.4},
+          missing: {score: null},
+          zero: {score: 0.5},
+          custom: {score: 0},
+        },
+      };
+
+      const {container} = render(<LhrComparisonScores lhr={lhr} baseLhr={baseLhr} />);
+      const items = container.querySelectorAll('.lhr-comparison-scores-item');
+      const scores = Array.from(items, item => ({
+        score: item.querySelector('.gauge').textContent,
+        arc: Boolean(item.querySelector('.gauge-arc')),
+        delta: item.querySelector('.score-delta-badge')?.textContent,
+      }));
+
+      expect(container.innerHTML).not.toContain('NaN');
+      expect(scores).toEqual([
+        {score: '90', arc: true, delta: undefined},
+        {score: 'N/A', arc: false, delta: undefined},
+        {score: 'N/A', arc: false, delta: undefined},
+        {score: 'N/A', arc: false, delta: undefined},
+        {score: '0', arc: true, delta: '-50'},
+        {score: '70', arc: true, delta: '+70'},
+      ]);
     });
   });
 });

@@ -12,6 +12,7 @@ const {
   loadSavedLHRs,
   saveAssertionResults,
   getFinalUrl,
+  getSavedReportsDirectory,
 } = require('@lhci/utils/src/saved-reports.js');
 const {getAllAssertionResults} = require('@lhci/utils/src/assertions.js');
 const {convertBudgetsToAssertions} = require('@lhci/utils/src/budgets-converter.js');
@@ -38,7 +39,7 @@ function buildCommand(yargs) {
     },
     lhr: {
       description:
-        'Path to LHRs (either a folder or a single file path). Not recursive. If not provided, .lighthouseci is used',
+        'Path to a Lighthouse report JSON file or a folder of reports saved by lhci collect. Not recursive. Defaults to .lighthouseci.',
     },
   });
 }
@@ -114,6 +115,15 @@ async function runCommand(options) {
   }
 
   saveAssertionResults(allResults);
+
+  if (!lhrs.length) {
+    process.stderr.write(
+      `No Lighthouse reports found in ${lhr || getSavedReportsDirectory()}. ` +
+        'A folder must contain lhr-<number>.json files, as saved by lhci collect. ' +
+        'To check a report with another name, pass its file path with --lhr.\n'
+    );
+    process.exit(1);
+  }
 
   if (hasFailure) {
     process.stderr.write(`Assertion failed. Exiting with status code 1.\n`);

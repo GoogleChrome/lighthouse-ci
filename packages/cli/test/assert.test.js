@@ -146,6 +146,14 @@ describe('Lighthouse CI assert CLI', () => {
     expect(result.stderr).toContain('Checking assertions against 1 URL(s), 1 total run(s)');
   });
 
+  it('should fail when the LHR directory contains no saved reports', async () => {
+    await withTmpDir(async lhrDir => {
+      const result = await run([`--lhr=${lhrDir}`, '--preset=lighthouse:recommended']);
+      expect(result.status).toEqual(1);
+      expect(result.stderr).toContain(`No Lighthouse reports found in ${lhrDir}.`);
+    });
+  });
+
   it('should load LHRs from a directory other than .lighthouseci', async () => {
     await withTmpDir(async lhrDir => {
       fs.writeFileSync(
